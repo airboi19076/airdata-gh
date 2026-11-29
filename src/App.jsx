@@ -1899,16 +1899,26 @@ const customerFirstName =
 
       {!showSplash && (
         <>
-          <header className="topbar">
-            <div className="brand">AIRDATA <span>GH</span></div>
-            <button
-              className="theme-button"
-              aria-label="Toggle theme"
-              onClick={() => setDarkMode(value => !value)}
-            >
-              {darkMode ? '☀️' : '🌙'}
-            </button>
-          </header>
+        <header className="topbar">
+  <button
+    className="menu-button"
+    type="button"
+    aria-label="Open navigation menu"
+    onClick={() => setIsMenuOpen(true)}
+  >
+    ☰
+  </button>
+
+  <div className="brand">AIRDATA <span>GH</span></div>
+
+  <button
+    className="theme-button"
+    aria-label="Toggle theme"
+    onClick={() => setDarkMode(value => !value)}
+  >
+    {darkMode ? '☀️' : '🌙'}
+  </button>
+</header>
 
           {isMenuOpen && (
   <>
