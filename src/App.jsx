@@ -83,13 +83,19 @@ const [agentLoading, setAgentLoading] = useState(
   const [ordersFilter, setOrdersFilter] = useState('all');
   const [replacementBusyRef, setReplacementBusyRef] = useState('');
   const [digitalService, setDigitalService] = useState('afa');
-  const [afaForm, setAfaForm] = useState({
+    const [afaForm, setAfaForm] = useState({
     fullName: '',
     phone: '',
+    email: '',
     dateOfBirth: '',
+    idNumber: '',
     region: '',
     town: ''
   });
+
+  const [afaLoading, setAfaLoading] = useState(false);
+  const [afaReference, setAfaReference] = useState('');
+  const [afaStatus, setAfaStatus] = useState('');
 
   const [checkerType, setCheckerType] = useState(checkerServices[0].name);
   const [checkerQuantity, setCheckerQuantity] = useState('1');
@@ -210,11 +216,48 @@ async function loadCustomerOrders() {
 }
 
 useEffect(() => {
-  if (['dashboard', 'orders'].includes(page) && customerUser) {
-    loadCustomerOrders();
-  }
-}, [page, customerUser?.id]);
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get('afa_reference');
 
+  if (!reference) return;
+
+  setAfaReference(reference);
+  setAfaLoading(true);
+  setServiceMessage('Verifying your AFA payment...');
+
+  async function verifyAfaPayment() {
+    try {
+      const response = await fetch('/api/afa/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ reference })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Payment verification failed.');
+      }
+
+      setAfaStatus(data.status || 'processing');
+      setServiceMessage(data.message || 'Payment verification completed.');
+
+    } catch (error) {
+      setServiceMessage(error.message || 'Could not verify your payment.');
+    } finally {
+      setAfaLoading(false);
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname + window.location.hash
+      );
+    }
+  }
+
+  verifyAfaPayment();
+}, []);
 const visibleOrders = customerOrders.filter(order => {
   const status = String(
     order.supplier_status || order.status || ''
@@ -553,20 +596,30 @@ const customerFirstName =
     }
 
 
-  function updateAfa(field, value) {
+    function updateAfa(field, value) {
     setAfaForm(previous => ({ ...previous, [field]: value }));
     setServiceMessage('');
   }
 
-  function submitAfaRequest(event) {
+  async function submitAfaRequest(event) {
     event.preventDefault();
 
-    const { fullName, phone: afaPhone, dateOfBirth, region, town } = afaForm;
+    const {
+      fullName,
+      phone,
+      email,
+      dateOfBirth,
+      idNumber,
+      region,
+      town
+    } = afaForm;
 
     if (
       !fullName.trim() ||
-      !/^0\d{9}$/.test(afaPhone) ||
+      !/^0\d{9}$/.test(phone) ||
+      !email.trim() ||
       !dateOfBirth ||
+      !/^GHA-[A-Z0-9]{9}-[A-Z0-9]$/i.test(idNumber.trim()) ||
       !region ||
       !town.trim()
     ) {
@@ -574,26 +627,68 @@ const customerFirstName =
       return;
     }
 
-    const text = [
-      'MTN AFA REGISTRATION REQUEST',
-      `Name: ${fullName}`,
-      `Phone: ${afaPhone}`,
-      `Date of birth: ${dateOfBirth}`,
-      `Region: ${region}`,
-      `Town: ${town}`,
-      'Price: GH₵15.00'
-    ].join('\n');
+    setAfaLoading(true);
+    setServiceMessage('');
+    setAfaStatus('');
 
-    window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
-      '_blank'
-    );
+    try {
+      const response = await fetch('/api/afa/initialize', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          full_name: fullName.trim(),
+          phone,
+          email: email.trim(),
+          date_of_birth: dateOfBirth,
+          id_number: idNumber.trim().toUpperCase(),
+          region,
+          location: town.trim()
+        })
+      });
 
-    setServiceMessage(
-      'Your request is ready. Complete the conversation on WhatsApp. Registration is not confirmed until processed.'
-    );
+      const data = await response.json();
+
+      if (!response.ok || !data.payment_url) {
+        throw new Error(data.error || 'Could not initialize payment.');
+      }
+
+      setAfaReference(data.reference);
+      window.location.href = data.payment_url;
+
+    } catch (error) {
+      setServiceMessage(error.message || 'AFA payment could not be started.');
+      setAfaLoading(false);
+    }
   }
 
+  async function checkAfaStatus(reference = afaReference) {
+    if (!reference) return;
+
+    setAfaLoading(true);
+
+    try {
+      const response = await fetch(
+        `/api/afa/status?reference=${encodeURIComponent(reference)}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not check registration status.');
+      }
+
+      setAfaReference(data.reference || reference);
+      setAfaStatus(data.status || 'pending');
+      setServiceMessage(data.message || 'Registration status updated.');
+
+    } catch (error) {
+      setServiceMessage(error.message || 'Could not check registration status.');
+    } finally {
+      setAfaLoading(false);
+    }
+  }
   function submitCheckerRequest(event) {
     event.preventDefault();
 
@@ -2832,28 +2927,41 @@ const customerFirstName =
                   </button>
                 </div>
 
-                {digitalService === 'afa' && (
+                             {digitalService === 'afa' && (
                   <form onSubmit={submitAfaRequest}>
                     <h3>MTN AFA Registration</h3>
+
                     <div className="price">
-                      Registration request fee: <strong>GH₵15.00</strong>
+                      AFA Registration Fee: <strong>GH₵19.00</strong>
                     </div>
 
-                    <label>Full Name</label>
+                    <label>Applicant Full Name</label>
                     <input
                       value={afaForm.fullName}
                       onChange={event => updateAfa('fullName', event.target.value)}
+                      placeholder="Enter full name as on Ghana Card"
                       required
                     />
 
                     <label>Phone Number</label>
                     <input
+                      type="tel"
                       value={afaForm.phone}
                       maxLength={10}
                       onChange={event => updateAfa(
                         'phone',
                         event.target.value.replace(/\D/g, '').slice(0, 10)
                       )}
+                      placeholder="024XXXXXXX"
+                      required
+                    />
+
+                    <label>Email Address</label>
+                    <input
+                      type="email"
+                      value={afaForm.email}
+                      onChange={event => updateAfa('email', event.target.value)}
+                      placeholder="Enter your email address"
                       required
                     />
 
@@ -2862,6 +2970,17 @@ const customerFirstName =
                       type="date"
                       value={afaForm.dateOfBirth}
                       onChange={event => updateAfa('dateOfBirth', event.target.value)}
+                      required
+                    />
+
+                    <label>Ghana Card Number</label>
+                    <input
+                      value={afaForm.idNumber}
+                      onChange={event => updateAfa(
+                        'idNumber',
+                        event.target.value.toUpperCase()
+                      )}
+                      placeholder="GHA-XXXXXXXXX-X"
                       required
                     />
 
@@ -2878,7 +2997,7 @@ const customerFirstName =
                         'Oti', 'Savannah', 'Upper East', 'Upper West',
                         'Volta', 'Western', 'Western North'
                       ].map(region => (
-                        <option key={region}>{region}</option>
+                        <option key={region} value={region}>{region}</option>
                       ))}
                     </select>
 
@@ -2886,12 +3005,36 @@ const customerFirstName =
                     <input
                       value={afaForm.town}
                       onChange={event => updateAfa('town', event.target.value)}
+                      placeholder="Enter your town or district"
                       required
                     />
 
-                    <button className="primary" type="submit">
-                      Continue via WhatsApp
+                    <button
+                      className="primary"
+                      type="submit"
+                      disabled={afaLoading}
+                    >
+                      {afaLoading ? 'Please wait...' : 'Pay GH₵19.00'}
                     </button>
+
+                    {afaReference && (
+                      <div className="status">
+                        <p>
+                          <strong>AFA Reference:</strong> {afaReference}
+                        </p>
+                        <p>
+                          <strong>Status:</strong> {afaStatus || 'Checking'}
+                        </p>
+                        <button
+                          type="button"
+                          className="primary"
+                          onClick={() => checkAfaStatus()}
+                          disabled={afaLoading}
+                        >
+                          {afaLoading ? 'Checking...' : 'Check Registration Status'}
+                        </button>
+                      </div>
+                    )}
                   </form>
                 )}
 
