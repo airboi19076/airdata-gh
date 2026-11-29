@@ -2428,6 +2428,28 @@ const customerFirstName =
                 <span className="home-action-icon">⚙</span>
                 <span>Settings</span>
               </button>
+
+              <button
+  className="home-action"
+  onClick={() => {
+    setDigitalService('afa');
+    navigate('digital-services');
+  }}
+>
+  <span className="home-action-icon">📡</span>
+  <span>MTN AFA Registration</span>
+</button>
+
+<button
+  className="home-action"
+  onClick={() => {
+    setDigitalService('checkers');
+    navigate('digital-services');
+  }}
+>
+  <span className="home-action-icon">🎓</span>
+  <span>WASSCE Results Checker</span>
+</button>
             </div>
           </section>
 
