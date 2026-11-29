@@ -789,6 +789,118 @@ const customerFirstName =
           font-size: 18px;
           cursor: pointer;
         }
+        .menu-button {
+  width: 43px;
+  height: 43px;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  color: white;
+  background: #ffffff12;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.air-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, .65);
+}
+
+.air-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1201;
+  width: min(340px, 86vw);
+  overflow-y: auto;
+  padding: 25px 18px 100px;
+  background: linear-gradient(160deg, #071a35, #0b3157);
+  color: white;
+  box-shadow: 15px 0 45px #0008;
+  animation: airMenuSlide .25s ease-out;
+}
+
+@keyframes airMenuSlide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.air-sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  font-size: 20px;
+}
+
+.air-sidebar-head span {
+  color: #38c7ff;
+}
+
+.air-sidebar-head button {
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 28px;
+}
+
+.air-sidebar-profile {
+  padding: 17px;
+  margin-bottom: 25px;
+  border: 1px solid #ffffff25;
+  border-radius: 17px;
+  background: #ffffff10;
+}
+
+.air-sidebar-profile strong,
+.air-sidebar-profile small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.air-sidebar-profile small {
+  margin-top: 7px;
+  color: #aac5e3;
+  font-size: 11px;
+}
+
+.air-sidebar-avatar {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #087cff;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.air-sidebar-label {
+  margin: 22px 0 8px;
+  color: #8eb6dc;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.air-sidebar > button {
+  display: block;
+  width: 100%;
+  padding: 14px 12px;
+  margin: 4px 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.air-sidebar > button:hover {
+  background: #ffffff18;
+}
 
         .content {
           width: min(1100px, 100%);
