@@ -1910,6 +1910,68 @@ const customerFirstName =
             </button>
           </header>
 
+          {isMenuOpen && (
+  <>
+    <div
+      className="air-sidebar-overlay"
+      onClick={() => setIsMenuOpen(false)}
+    />
+
+    <aside className="air-sidebar">
+      <div className="air-sidebar-head">
+        <strong>AIRDATA <span>GH</span></strong>
+        <button onClick={() => setIsMenuOpen(false)}>×</button>
+      </div>
+
+      <div className="air-sidebar-profile">
+        <div className="air-sidebar-avatar">
+          {String(customerUser?.name || 'A').charAt(0).toUpperCase()}
+        </div>
+        <strong>{customerUser?.name || 'Welcome to AirData GH'}</strong>
+        <small>{customerUser?.email || 'Guest account'}</small>
+      </div>
+
+      <p className="air-sidebar-label">HOME</p>
+      <button onClick={() => { navigate('dashboard'); setIsMenuOpen(false); }}>
+        ▦ &nbsp; Dashboard
+      </button>
+
+      <p className="air-sidebar-label">BUY SERVICES</p>
+      <button onClick={() => { navigate('buy-data'); setIsMenuOpen(false); }}>
+        ◉ &nbsp; Buy Data Bundles
+      </button>
+
+      <button onClick={() => {
+        setDigitalService('afa');
+        navigate('digital-services');
+        setIsMenuOpen(false);
+      }}>
+        📡 &nbsp; MTN AFA Registration
+      </button>
+
+      <button onClick={() => {
+        setDigitalService('checkers');
+        navigate('digital-services');
+        setIsMenuOpen(false);
+      }}>
+        🎓 &nbsp; Results Checkers
+      </button>
+
+      <p className="air-sidebar-label">ORDERS & ACCOUNT</p>
+      <button onClick={() => { navigate('orders'); setIsMenuOpen(false); }}>
+        ▣ &nbsp; My Orders
+      </button>
+
+      <button onClick={() => { navigate('settings'); setIsMenuOpen(false); }}>
+        ⚙ &nbsp; Settings
+      </button>
+
+      <button onClick={() => { navigate('support'); setIsMenuOpen(false); }}>
+        ☎ &nbsp; Customer Support
+      </button>
+    </aside>
+  </>
+)}
         
 {page === 'dashboard' && (
   <div className="dashboard">
