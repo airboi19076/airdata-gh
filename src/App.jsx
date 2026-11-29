@@ -48,6 +48,7 @@ const navigation = [
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [customerUser, setCustomerUser] = useState(null);
   const [page, setPage] = useState(
     new URLSearchParams(window.location.search).get('page') || 'dashboard'
