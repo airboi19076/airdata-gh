@@ -793,10 +793,12 @@ function exitGuestMode() {
                 : 'CREATE ACCOUNT'}
           </button>
         </form>
+
 <p style={{
   marginTop: '16px',
   color: '#a9c5e2',
   fontSize: '12px',
+  lineHeight: 1.8,
   textAlign: 'center'
 }}>
   By continuing, you agree to AirData GH's{' '}
@@ -806,9 +808,19 @@ function exitGuestMode() {
     rel="noopener noreferrer"
     style={{ color: '#50d5ff', fontWeight: 800 }}
   >
-    Terms & Conditions
+    Terms &amp; Conditions
+  </a>
+  {' '}and{' '}
+  <a
+    href="/privacy-policy.html"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{ color: '#50d5ff', fontWeight: 800 }}
+  >
+    Privacy Policy
   </a>.
 </p>
+
         
         <div className="customer-auth-switch">
           {mode === 'login'
