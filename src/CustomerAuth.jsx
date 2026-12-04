@@ -793,7 +793,23 @@ function exitGuestMode() {
                 : 'CREATE ACCOUNT'}
           </button>
         </form>
-
+<p style={{
+  marginTop: '16px',
+  color: '#a9c5e2',
+  fontSize: '12px',
+  textAlign: 'center'
+}}>
+  By continuing, you agree to AirData GH's{' '}
+  <a
+    href="/terms-and-conditions.html"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{ color: '#50d5ff', fontWeight: 800 }}
+  >
+    Terms & Conditions
+  </a>.
+</p>
+        
         <div className="customer-auth-switch">
           {mode === 'login'
             ? "Don't have an account? "
