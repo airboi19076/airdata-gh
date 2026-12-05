@@ -2120,115 +2120,114 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
       )}
 
       {!showSplash && (
+      
         <>
-        
-<div style={{
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10
-}}>
-  <button
-    className="theme-button"
-    type="button"
-    aria-label="Notifications"
-    onClick={toggleNotifications}
-    style={{ position: 'relative' }}
-  >
-    🔔
-    {customerOrders.length > 0 && !notificationsSeen && (
-      <span style={{
-        position: 'absolute',
-        top: -5,
-        right: -5,
-        background: '#ff4757',
-        color: 'white',
-        borderRadius: 20,
-        padding: '2px 6px',
-        fontSize: 10
-      }}>
-        {Math.min(customerOrders.length, 99)}
-      </span>
-    )}
-  </button>
+          <header className="topbar">
+            <button
+              className="menu-button"
+              type="button"
+              aria-label="Open navigation menu"
+              onClick={() => setIsMenuOpen(true)}
+            >
+              ☰
+            </button>
 
-  <button
-    className="theme-button"
-    aria-label="Toggle theme"
-    onClick={() => setDarkMode(value => !value)}
-  >
-    {darkMode ? '☀️' : '🌙'}
-  </button>
-</div>
+            <div className="brand">AIRDATA <span>GH</span></div>
 
-{showNotifications && (
-  <div style={{
-    position: 'absolute',
-    zIndex: 1500,
-    top: 66,
-    right: '5%',
-    width: 'min(360px, 90vw)',
-    maxHeight: 420,
-    overflowY: 'auto',
-    padding: 16,
-    borderRadius: 16,
-    background: darkMode ? '#10243b' : '#fff',
-    color: darkMode ? '#edf5ff' : '#10213b',
-    boxShadow: '0 16px 45px #0004'
-  }}>
-    <div style={{
-      display: 'flex',
-      justifyContent: 'space-between'
-    }}>
-      <strong>Notifications</strong>
-      <button
-        onClick={() => setShowNotifications(false)}
-        style={{
-          border: 0,
-          background: 'transparent',
-          color: 'inherit'
-        }}
-      >
-        ×
-      </button>
-    </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button
+                className="theme-button"
+                type="button"
+                aria-label="Notifications"
+                onClick={toggleNotifications}
+                style={{ position: 'relative' }}
+              >
+                🔔
+                {customerOrders.length > 0 && !notificationsSeen && (
+                  <span style={{
+                    position: 'absolute',
+                    top: -5,
+                    right: -5,
+                    background: '#ff4757',
+                    color: 'white',
+                    borderRadius: 20,
+                    padding: '2px 6px',
+                    fontSize: 10
+                  }}>
+                    {Math.min(customerOrders.length, 99)}
+                  </span>
+                )}
+              </button>
 
-    {!customerUser ? (
-      <p>Sign in to view notifications.</p>
-    ) : ordersLoading ? (
-      <p>Loading notifications...</p>
-    ) : ordersError ? (
-      <p>{ordersError}</p>
-    ) : notificationItems.length === 0 ? (
-      <p>You have no order notifications yet.</p>
-    ) : (
-      notificationItems.map(item => (
-        <div
-          key={item.id}
-          style={{
-            padding: '12px 0',
-            borderBottom: '1px solid #8aa6c333'
-          }}
-        >
-          <strong>{item.title}</strong>
-          <p>Status: {item.status}</p>
-          <small>Reference: {item.reference}</small>
-        </div>
-      ))
-    )}
-  </div>
-)}
+              <button
+                className="theme-button"
+                type="button"
+                aria-label="Toggle theme"
+                onClick={() => setDarkMode(value => !value)}
+              >
+                {darkMode ? '☀️' : '🌙'}
+              </button>
+            </div>
+          </header>
 
+          {showNotifications && (
+            <div style={{
+              position: 'absolute',
+              zIndex: 1500,
+              top: 66,
+              right: '5%',
+              width: 'min(360px, 90vw)',
+              maxHeight: 420,
+              overflowY: 'auto',
+              padding: 16,
+              borderRadius: 16,
+              background: darkMode ? '#10243b' : '#fff',
+              color: darkMode ? '#edf5ff' : '#10213b',
+              boxShadow: '0 16px 45px #0004'
+            }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between'
+              }}>
+                <strong>Notifications</strong>
+                <button
+                  onClick={() => setShowNotifications(false)}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    color: 'inherit'
+                  }}
+                >
+                  ×
+                </button>
+              </div>
 
-  <div className="brand">AIRDATA <span>GH</span></div>
+              {!customerUser ? (
+                <p>Sign in to view notifications.</p>
+              ) : ordersLoading ? (
+                <p>Loading notifications...</p>
+              ) : ordersError ? (
+                <p>{ordersError}</p>
+              ) : notificationItems.length === 0 ? (
+                <p>You have no order notifications yet.</p>
+              ) : (
+                notificationItems.map(item => (
+                  <div
+                    key={item.id}
+                    style={{
+                      padding: '12px 0',
+                      borderBottom: '1px solid #8aa6c333'
+                    }}
+                  >
+                    <strong>{item.title}</strong>
+                    <p>Status: {item.status}</p>
+                    <small>Reference: {item.reference}</small>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
 
-  <button
-    className="theme-button"
-    aria-label="Toggle theme"
-    onClick={() => setDarkMode(value => !value)}
-  >
-    {darkMode ? '☀️' : '🌙'}
-  </button>
-</header>
 
           {isMenuOpen && (
   <>
