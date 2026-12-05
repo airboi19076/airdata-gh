@@ -50,6 +50,15 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [customerUser, setCustomerUser] = useState(null);
+  const [profilePhone, setProfilePhone] = useState('');
+const [profileMessage, setProfileMessage] = useState('');
+const [currentPassword, setCurrentPassword] = useState('');
+const [newPassword, setNewPassword] = useState('');
+const [confirmNewPassword, setConfirmNewPassword] = useState('');
+const [passwordMessage, setPasswordMessage] = useState('');
+const [passwordBusy, setPasswordBusy] = useState(false);
+const [showNotifications, setShowNotifications] = useState(false);
+const [notificationsSeen, setNotificationsSeen] = useState(false);
   const [page, setPage] = useState(
     new URLSearchParams(window.location.search).get('page') || 'dashboard'
   );
@@ -333,6 +342,106 @@ const visibleNavigation = customerUser
 
 const customerFirstName =
   String(customerUser?.name || '').trim().split(/\s+/)[0] || 'there';
+
+
+useEffect(() => {
+  if (!customerUser?.id) {
+    setProfilePhone('');
+    return;
+  }
+
+  const savedPhone = localStorage.getItem(
+    `airdata-profile-phone-${customerUser.id}`
+  );
+
+  setProfilePhone(
+    savedPhone || customerUser.phoneNumber || customerUser.phone || ''
+  );
+}, [customerUser?.id]);
+
+function saveCustomerProfile(event) {
+  event.preventDefault();
+
+  if (!customerUser?.id) return;
+
+  const cleanedPhone = profilePhone.replace(/\s+/g, '');
+
+  if (cleanedPhone && !/^0\d{9}$/.test(cleanedPhone)) {
+    setProfileMessage('Enter a valid 10-digit Ghana phone number.');
+    return;
+  }
+
+  localStorage.setItem(
+    `airdata-profile-phone-${customerUser.id}`,
+    cleanedPhone
+  );
+
+  setProfilePhone(cleanedPhone);
+  setProfileMessage('Phone number saved on this device.');
+}
+
+async function submitPasswordChange(event) {
+  event.preventDefault();
+
+  if (passwordBusy) return;
+
+  if (newPassword.length < 8) {
+    setPasswordMessage('New password must contain at least 8 characters.');
+    return;
+  }
+
+  if (newPassword !== confirmNewPassword) {
+    setPasswordMessage('The new passwords do not match.');
+    return;
+  }
+
+  setPasswordBusy(true);
+  setPasswordMessage('');
+
+  try {
+    const result = await authClient.changePassword({
+      currentPassword,
+      newPassword,
+      revokeOtherSessions: true
+    });
+
+    if (result?.error) {
+      throw new Error(result.error.message);
+    }
+
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmNewPassword('');
+
+    setPasswordMessage('Password changed successfully.');
+  } catch (error) {
+    setPasswordMessage(error.message || 'Password change failed.');
+  } finally {
+    setPasswordBusy(false);
+  }
+}
+
+async function toggleNotifications() {
+  const opening = !showNotifications;
+  setShowNotifications(opening);
+
+  if (opening && customerUser) {
+    await loadCustomerOrders();
+    setNotificationsSeen(true);
+  }
+}
+
+const notificationItems = customerOrders.slice(0, 8).map(order => ({
+  id: order.reference || order.id,
+  title: `${order.network || 'Data'} ${
+    order.volume_gb ? `${order.volume_gb}GB` : 'bundle'
+  } order`,
+  status: String(
+    order.supplier_status || order.status || 'processing'
+  ).replace(/_/g, ' '),
+  reference: order.reference || 'Reference unavailable'
+}));
+
   
   useEffect(() => {
     const timer = setTimeout(() => setShowSplash(false), 2500);
@@ -2012,15 +2121,103 @@ const customerFirstName =
 
       {!showSplash && (
         <>
-        <header className="topbar">
+        
+<div style={{
+  display: 'flex',
+  alignItems: 'center',
+  gap: 10
+}}>
   <button
-    className="menu-button"
+    className="theme-button"
     type="button"
-    aria-label="Open navigation menu"
-    onClick={() => setIsMenuOpen(true)}
+    aria-label="Notifications"
+    onClick={toggleNotifications}
+    style={{ position: 'relative' }}
   >
-    ☰
+    🔔
+    {customerOrders.length > 0 && !notificationsSeen && (
+      <span style={{
+        position: 'absolute',
+        top: -5,
+        right: -5,
+        background: '#ff4757',
+        color: 'white',
+        borderRadius: 20,
+        padding: '2px 6px',
+        fontSize: 10
+      }}>
+        {Math.min(customerOrders.length, 99)}
+      </span>
+    )}
   </button>
+
+  <button
+    className="theme-button"
+    aria-label="Toggle theme"
+    onClick={() => setDarkMode(value => !value)}
+  >
+    {darkMode ? '☀️' : '🌙'}
+  </button>
+</div>
+
+{showNotifications && (
+  <div style={{
+    position: 'absolute',
+    zIndex: 1500,
+    top: 66,
+    right: '5%',
+    width: 'min(360px, 90vw)',
+    maxHeight: 420,
+    overflowY: 'auto',
+    padding: 16,
+    borderRadius: 16,
+    background: darkMode ? '#10243b' : '#fff',
+    color: darkMode ? '#edf5ff' : '#10213b',
+    boxShadow: '0 16px 45px #0004'
+  }}>
+    <div style={{
+      display: 'flex',
+      justifyContent: 'space-between'
+    }}>
+      <strong>Notifications</strong>
+      <button
+        onClick={() => setShowNotifications(false)}
+        style={{
+          border: 0,
+          background: 'transparent',
+          color: 'inherit'
+        }}
+      >
+        ×
+      </button>
+    </div>
+
+    {!customerUser ? (
+      <p>Sign in to view notifications.</p>
+    ) : ordersLoading ? (
+      <p>Loading notifications...</p>
+    ) : ordersError ? (
+      <p>{ordersError}</p>
+    ) : notificationItems.length === 0 ? (
+      <p>You have no order notifications yet.</p>
+    ) : (
+      notificationItems.map(item => (
+        <div
+          key={item.id}
+          style={{
+            padding: '12px 0',
+            borderBottom: '1px solid #8aa6c333'
+          }}
+        >
+          <strong>{item.title}</strong>
+          <p>Status: {item.status}</p>
+          <small>Reference: {item.reference}</small>
+        </div>
+      ))
+    )}
+  </div>
+)}
+
 
   <div className="brand">AIRDATA <span>GH</span></div>
 
@@ -3323,19 +3520,122 @@ const customerFirstName =
             </div>
           )}
 
-          {page === 'settings' && (
-            <div className="content">
-              <section className="panel">
-                <h2>Settings</h2>
-                <button
-                  className="primary"
-                  onClick={() => setDarkMode(value => !value)}
-                >
-                  {darkMode ? 'Switch to Day Mode' : 'Switch to Night Mode'}
-                </button>
-              </section>
-            </div>
-          )}
+     
+{page === 'settings' && (
+  <div className="content">
+
+    <section className="panel">
+      <h2>Account Profile</h2>
+
+      {!customerUser ? (
+        <p>Please sign in to manage your account.</p>
+      ) : (
+        <>
+          <p>
+            <strong>Full name</strong><br />
+            {customerUser.name || 'Not provided'}
+          </p>
+
+          <p>
+            <strong>Email address</strong><br />
+            {customerUser.email || 'Not provided'}
+          </p>
+
+          <form onSubmit={saveCustomerProfile}>
+            <label htmlFor="account-phone">
+              Phone number
+            </label>
+
+            <input
+              id="account-phone"
+              type="tel"
+              inputMode="numeric"
+              placeholder="0241234567"
+              value={profilePhone}
+              onChange={event => {
+                setProfilePhone(event.target.value);
+                setProfileMessage('');
+              }}
+              maxLength={10}
+              style={{
+                width: '100%',
+                padding: 13,
+                margin: '8px 0 12px',
+                borderRadius: 10
+              }}
+            />
+
+            <button className="primary" type="submit">
+              Save Phone Number
+            </button>
+
+            {profileMessage && <p>{profileMessage}</p>}
+          </form>
+        </>
+      )}
+    </section>
+
+    {customerUser && (
+      <section className="panel" style={{ marginTop: 16 }}>
+        <h2>Change Password</h2>
+
+        <form onSubmit={submitPasswordChange}>
+          <label>Current password</label>
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={e => setCurrentPassword(e.target.value)}
+            required
+          />
+
+          <label>New password</label>
+          <input
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+            required
+          />
+
+          <label>Confirm new password</label>
+          <input
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            value={confirmNewPassword}
+            onChange={e => setConfirmNewPassword(e.target.value)}
+            required
+          />
+
+          <button
+            className="primary"
+            type="submit"
+            disabled={passwordBusy}
+          >
+            {passwordBusy ? 'Updating...' : 'Update Password'}
+          </button>
+
+          {passwordMessage && <p>{passwordMessage}</p>}
+        </form>
+      </section>
+    )}
+
+    <section className="panel" style={{ marginTop: 16 }}>
+      <h2>Appearance</h2>
+
+      <button
+        className="primary"
+        onClick={() => setDarkMode(value => !value)}
+      >
+        {darkMode ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+      </button>
+    </section>
+
+  </div>
+)}
+
 
           <footer>
             <h2>AirData GH</h2>
