@@ -76,7 +76,7 @@ export default async function handler(req, res) {
   }
 
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  const mode = String(process.env.PAYSTACK_MODE || 'test')
+  const mode = String(process.env.PAYSTACK_MODE || 'live')
     .trim()
     .toLowerCase();
 
