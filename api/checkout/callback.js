@@ -4,10 +4,8 @@ import {
   timingSafeEqual
 } from 'node:crypto';
 import { creditAgentCommission } from '../_lib/agent-commission.js';
-
 import { getDatabase } from '../_lib/wallet.js';
 
-// Vercel must not parse the request body before signature verification.
 export const config = {
   api: {
     bodyParser: false
@@ -26,18 +24,13 @@ const SITE_MODE = String(process.env.PAYSTACK_MODE || 'live')
   .toLowerCase();
 
 async function readRawBody(req) {
-  if (Buffer.isBuffer(req.rawBody)) {
-    return req.rawBody;
-  }
+  if (Buffer.isBuffer(req.rawBody)) return req.rawBody;
 
   const chunks = [];
   let total = 0;
 
   for await (const chunk of req) {
-    const buffer = Buffer.isBuffer(chunk)
-      ? chunk
-      : Buffer.from(chunk);
-
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buffer.length;
 
     if (total > 1024 * 1024) {
@@ -54,25 +47,19 @@ function safeCompare(expected, receivedHex) {
   if (
     typeof receivedHex !== 'string' ||
     !/^[0-9a-f]{128}$/i.test(receivedHex)
-  ) {
-    return false;
-  }
+  ) return false;
 
   const received = Buffer.from(receivedHex, 'hex');
 
-  return (
-    expected.length === received.length &&
-    timingSafeEqual(expected, received)
-  );
+  return expected.length === received.length &&
+    timingSafeEqual(expected, received);
 }
 
 function verifyLegacySignature(rawBody, signature, secretKey) {
   if (
     typeof signature !== 'string' ||
     !/^[0-9a-f]{128}$/i.test(signature)
-  ) {
-    return false;
-  }
+  ) return false;
 
   const expected = createHmac('sha512', secretKey)
     .update(rawBody)
@@ -82,41 +69,26 @@ function verifyLegacySignature(rawBody, signature, secretKey) {
 }
 
 function verifyNewSignature(rawBody, header, webhookSecret) {
-  if (
-    typeof header !== 'string' ||
-    !webhookSecret
-  ) {
-    return false;
-  }
+  if (typeof header !== 'string' || !webhookSecret) return false;
 
   let timestamp = null;
   const signatures = [];
 
   for (const part of header.split(',')) {
     const separator = part.indexOf('=');
-
     if (separator === -1) continue;
 
     const key = part.slice(0, separator).trim();
     const value = part.slice(separator + 1).trim();
 
     if (key === 't') {
-      if (
-        timestamp !== null ||
-        !/^\d+$/.test(value)
-      ) {
-        return false;
-      }
-
+      if (timestamp !== null || !/^\d+$/.test(value)) return false;
       timestamp = Number(value);
     }
 
     if (key === 'v1') {
       const colon = value.indexOf(':');
-
-      if (colon !== -1) {
-        signatures.push(value.slice(colon + 1));
-      }
+      if (colon !== -1) signatures.push(value.slice(colon + 1));
     }
   }
 
@@ -124,24 +96,19 @@ function verifyNewSignature(rawBody, header, webhookSecret) {
     timestamp === null ||
     signatures.length === 0 ||
     Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300
-  ) {
-    return false;
-  }
+  ) return false;
 
   const expected = createHmac('sha512', webhookSecret)
     .update(`${timestamp}.`)
     .update(rawBody)
     .digest();
 
-  return signatures.some(signature =>
-    safeCompare(expected, signature)
-  );
+  return signatures.some(signature => safeCompare(expected, signature));
 }
 
 function verifyPaystackSignature(req, rawBody, secretKey) {
   const newSignature = req.headers['paystack-signature'];
 
-  // Prefer Paystack's newer signing-secret format when supplied.
   if (newSignature) {
     return verifyNewSignature(
       rawBody,
@@ -150,7 +117,6 @@ function verifyPaystackSignature(req, rawBody, secretKey) {
     );
   }
 
-  // Continue supporting the existing secret-key signature.
   return verifyLegacySignature(
     rawBody,
     req.headers['x-paystack-signature'],
@@ -183,6 +149,81 @@ async function verifyTransaction(reference, secretKey) {
   }
 
   return result.data;
+}
+
+/*
+ * Reconcile an order already marked paid.
+ * Never blindly submit another bundle when the previous supplier request
+ * might already have reached KingFlexy.
+ */
+async function syncExistingSupplierOrder(sql, reference, supplierKey) {
+  if (!supplierKey) return 'awaiting_confirmation';
+
+  let response;
+
+  try {
+    response = await fetch(
+      `https://api.kingflexygh.com/api/v2/orders/${encodeURIComponent(reference)}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: supplierKey,
+          Accept: 'application/json'
+        }
+      }
+    );
+  } catch (error) {
+    console.error('Existing supplier order lookup failed:', error.message);
+    return 'awaiting_confirmation';
+  }
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    result = null;
+  }
+
+  // An unknown lookup is not proof that the previous POST did not arrive.
+  if (!response.ok || result?.success !== true || !result?.data) {
+    return 'awaiting_confirmation';
+  }
+
+  const data = result.data;
+  const allowed = [
+    'pending',
+    'queued',
+    'blacklisted',
+    'processing',
+    'completed',
+    'failed',
+    'refunded'
+  ];
+
+  const status = String(data.status || '').toLowerCase();
+
+  if (!allowed.includes(status)) return 'awaiting_confirmation';
+
+  await sql`
+    UPDATE public.guest_data_orders
+    SET status = ${status},
+        supplier_status = ${status},
+        supplier_order_id = COALESCE(
+          ${data.order_id ? String(data.order_id) : null},
+          supplier_order_id
+        ),
+        supplier_response = ${JSON.stringify(data)}::jsonb,
+        updated_at = now()
+    WHERE reference = ${reference}
+      AND payment_status = 'paid'
+  `;
+
+  if (status === 'completed') {
+    await creditAgentCommission(sql, reference);
+  }
+
+  return status;
 }
 
 export default async function handler(req, res) {
@@ -238,7 +279,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // Acknowledge other valid Paystack events without processing them.
   if (event?.event !== 'charge.success') {
     return res.status(200).json({
       received: true,
@@ -246,9 +286,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const reference = String(
-    event?.data?.reference || ''
-  ).trim();
+  const reference = String(event?.data?.reference || '').trim();
 
   if (!/^ADGH-[a-f0-9-]{20,50}$/i.test(reference)) {
     return res.status(400).json({
@@ -260,25 +298,16 @@ export default async function handler(req, res) {
   try {
     const sql = await getDatabase();
 
-    // Verify the transaction directly with Paystack.
-    const transaction = await verifyTransaction(
-      reference,
-      secretKey
-    );
-
+    const transaction = await verifyTransaction(reference, secretKey);
     const amountPesewas = Number(transaction.amount);
 
-    if (
-      !Number.isInteger(amountPesewas) ||
-      amountPesewas <= 0
-    ) {
+    if (!Number.isInteger(amountPesewas) || amountPesewas <= 0) {
       return res.status(400).json({
         received: false,
         error: 'Invalid payment amount.'
       });
     }
 
-    // Find the original AirData GH order.
     const orders = await sql`
       SELECT
         reference,
@@ -303,24 +332,30 @@ export default async function handler(req, res) {
 
     const order = orders[0];
 
-    if (
-      Number(order.retail_price_pesewas) !== amountPesewas
-    ) {
+    if (Number(order.retail_price_pesewas) !== amountPesewas) {
       return res.status(400).json({
         received: false,
         error: 'Payment amount does not match the order.'
       });
     }
 
-    // Prevent duplicate processing.
+    // A repeated webhook checks the existing supplier order, not a new purchase.
     if (order.payment_status === 'paid') {
+      const supplierKey = (process.env.KINGFLEXY_API_KEY || '')
+        .replace(/\s+/g, '');
+
+      const delivery = SITE_MODE === 'live'
+        ? await syncExistingSupplierOrder(sql, reference, supplierKey)
+        : 'test_payment_received';
+
       return res.status(200).json({
         received: true,
-        already_processed: true
+        already_processed: true,
+        delivery
       });
     }
 
-    // Atomically claim the order after payment verification.
+    // Atomically claim the order after Paystack verification.
     const claimed = await sql`
       UPDATE public.guest_data_orders
       SET payment_status = 'paid',
@@ -346,7 +381,6 @@ export default async function handler(req, res) {
 
     const paidOrder = claimed[0];
 
-    // Test payments NEVER trigger real data delivery.
     if (SITE_MODE === 'test') {
       await sql`
         UPDATE public.guest_data_orders
@@ -363,7 +397,8 @@ export default async function handler(req, res) {
       });
     }
 
-    const supplierKey = process.env.KINGFLEXY_API_KEY;
+    const supplierKey = (process.env.KINGFLEXY_API_KEY || '')
+      .replace(/\s+/g, '');
 
     if (!supplierKey) {
       await sql`
@@ -397,7 +432,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Submit paid orders to KingFlexy only in live mode.
     const supplierResponse = await fetch(
       'https://api.kingflexygh.com/api/v2/data/purchase',
       {
@@ -424,14 +458,20 @@ export default async function handler(req, res) {
       supplierResult = {};
     }
 
-    if (!supplierResponse.ok) {
+    // HTTP 200 alone is insufficient: require explicit supplier success.
+    if (
+      !supplierResponse.ok ||
+      supplierResult?.success !== true ||
+      !supplierResult?.data
+    ) {
       await sql`
         UPDATE public.guest_data_orders
         SET status = 'processing',
             supplier_status = 'awaiting_confirmation',
-            supplier_response = ${JSON.stringify(supplierResult)}::jsonb,
+            supplier_response = ${JSON.stringify(supplierResult || {})}::jsonb,
             updated_at = now()
         WHERE reference = ${reference}
+          AND payment_status = 'paid'
       `;
 
       return res.status(200).json({
@@ -451,9 +491,7 @@ export default async function handler(req, res) {
     ];
 
     const returnedStatus = String(
-      supplierResult?.data?.status ||
-      supplierResult?.status ||
-      'processing'
+      supplierResult.data.status || 'processing'
     ).toLowerCase();
 
     const supplierStatus = allowedStatuses.includes(returnedStatus)
@@ -461,9 +499,8 @@ export default async function handler(req, res) {
       : 'processing';
 
     const supplierOrderId =
-      supplierResult?.data?.order_id ||
-      supplierResult?.data?.id ||
-      supplierResult?.order_id ||
+      supplierResult.data.order_id ||
+      supplierResult.data.id ||
       null;
 
     await sql`
@@ -475,9 +512,11 @@ export default async function handler(req, res) {
           updated_at = now()
       WHERE reference = ${reference}
     `;
-if (supplierStatus === 'completed') {
-  await creditAgentCommission(sql, reference);
-}
+
+    if (supplierStatus === 'completed') {
+      await creditAgentCommission(sql, reference);
+    }
+
     return res.status(200).json({
       received: true,
       delivery: supplierStatus
