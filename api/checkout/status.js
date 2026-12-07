@@ -143,7 +143,104 @@ replacement_status: order.replacement_status || null,
         message: getMessage(savedStatus)
       });
     }
+    let supplierResponse;
 
+    try {
+      supplierResponse = await fetch(
+        `https://api.kingflexygh.com/api/v2/orders/${encodeURIComponent(reference)}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: apiKey,
+            Accept: 'application/json'
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Supplier status request failed:', error.message);
+
+      return res.status(200).json({
+        success: true,
+        reference,
+        payment_status: 'paid',
+        status: 'processing',
+        message: 'Payment confirmed. We are waiting for the supplier status update.'
+      });
+    }
+
+    let supplierResult = null;
+
+    try {
+      supplierResult = await supplierResponse.json();
+    } catch {}
+
+    // Recover only after an explicit supplier 404.
+    if (supplierResponse.status === 404) {
+      const networkMap = {
+        MTN: 'MTN',
+        'AirtelTigo iShare': 'AT-iShare',
+        'AirtelTigo BigTime': 'AT-BigTime',
+        Telecel: 'Telecel'
+      };
+
+      const supplierNetwork = networkMap[order.network];
+
+      if (!supplierNetwork) {
+        return res.status(200).json({
+          success: true,
+          reference,
+          payment_status: 'paid',
+          status: 'processing',
+          message: 'Payment confirmed. Your supplier order is being checked.'
+        });
+      }
+
+      try {
+        supplierResponse = await fetch(
+          'https://api.kingflexygh.com/api/v2/data/purchase',
+          {
+            method: 'POST',
+            headers: {
+              Authorization: apiKey,
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify({
+              network: supplierNetwork,
+              volume_gb: Number(order.volume_gb),
+              recipient: order.recipient,
+              reference
+            })
+          }
+        );
+
+        supplierResult = await supplierResponse.json();
+      } catch (error) {
+        console.error('Supplier recovery request failed:', error.message);
+
+        return res.status(200).json({
+          success: true,
+          reference,
+          payment_status: 'paid',
+          status: 'processing',
+          message: 'Payment confirmed. Your order is awaiting supplier confirmation.'
+        });
+      }
+    }
+
+    if (
+      !supplierResponse.ok ||
+      supplierResult?.success !== true ||
+      !supplierResult?.data
+    ) {
+      return res.status(200).json({
+        success: true,
+        reference,
+        payment_status: 'paid',
+        status: 'processing',
+        message: 'Payment confirmed. Your data order is awaiting supplier confirmation.'
+      });
+    }
     let supplierResponse;
 
     try {
