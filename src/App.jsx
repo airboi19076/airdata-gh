@@ -224,7 +224,12 @@ async function loadCustomerOrders() {
     setOrdersLoading(false);
   }
 }
+useEffect(() => {
+  if (page !== 'orders' || !customerUser?.id) return;
 
+  loadCustomerOrders();
+}, [page, customerUser?.id]);
+  
 useEffect(() => {
   const params = new URLSearchParams(window.location.search);
   const reference = params.get('afa_reference');
