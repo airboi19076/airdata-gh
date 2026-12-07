@@ -160,10 +160,10 @@ async function verifyTransaction(reference, secretKey) {
 async function syncExistingSupplierOrder(sql, reference, supplierKey) {
   if (!supplierKey) return 'awaiting_confirmation';
 
-  let response;
+  let lookupResponse;
 
   try {
-    response = await fetch(
+    lookupResponse = await fetch(
       `https://api.kingflexygh.com/api/v2/orders/${encodeURIComponent(reference)}`,
       {
         method: 'GET',
@@ -174,20 +174,72 @@ async function syncExistingSupplierOrder(sql, reference, supplierKey) {
       }
     );
   } catch (error) {
-    console.error('Existing supplier order lookup failed:', error.message);
+    console.error('Supplier lookup failed:', error.message);
     return 'awaiting_confirmation';
   }
 
-  let result;
+  let result = null;
 
   try {
-    result = await response.json();
-  } catch {
-    result = null;
-  }
+    result = await lookupResponse.json();
+  } catch {}
 
-  // An unknown lookup is not proof that the previous POST did not arrive.
-  if (!response.ok || result?.success !== true || !result?.data) {
+  // Retry only when KiNG FLEXY explicitly confirms the order was not found.
+  if (lookupResponse.status === 404) {
+    const orders = await sql`
+      SELECT network, volume_gb, recipient
+      FROM public.guest_data_orders
+      WHERE reference = ${reference}
+        AND payment_status = 'paid'
+      LIMIT 1
+    `;
+
+    if (!orders.length) return 'awaiting_confirmation';
+
+    const order = orders[0];
+    const supplierNetwork = NETWORK_MAP[order.network];
+
+    if (!supplierNetwork) return 'awaiting_confirmation';
+
+    let retryResponse;
+
+    try {
+      retryResponse = await fetch(
+        'https://api.kingflexygh.com/api/v2/data/purchase',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: supplierKey,
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            network: supplierNetwork,
+            volume_gb: Number(order.volume_gb),
+            recipient: order.recipient,
+            reference
+          })
+        }
+      );
+    } catch (error) {
+      console.error('Supplier recovery request failed:', error.message);
+      return 'awaiting_confirmation';
+    }
+
+    try {
+      result = await retryResponse.json();
+    } catch {
+      result = null;
+    }
+
+    if (!retryResponse.ok || result?.success !== true || !result?.data) {
+      return 'awaiting_confirmation';
+    }
+  } else if (
+    !lookupResponse.ok ||
+    result?.success !== true ||
+    !result?.data
+  ) {
     return 'awaiting_confirmation';
   }
 
@@ -226,7 +278,6 @@ async function syncExistingSupplierOrder(sql, reference, supplierKey) {
 
   return status;
 }
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
