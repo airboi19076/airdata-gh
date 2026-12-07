@@ -108,12 +108,13 @@ function verifyNewSignature(rawBody, header, webhookSecret) {
 
 function verifyPaystackSignature(req, rawBody, secretKey) {
   const newSignature = req.headers['paystack-signature'];
+  const webhookSecret = process.env.PAYSTACK_WEBHOOK_SECRET;
 
-  if (newSignature) {
+  if (newSignature && webhookSecret) {
     return verifyNewSignature(
       rawBody,
       newSignature,
-      process.env.PAYSTACK_WEBHOOK_SECRET
+      webhookSecret
     );
   }
 
