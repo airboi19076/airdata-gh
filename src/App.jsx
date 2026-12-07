@@ -2801,14 +2801,6 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
 
               <button
                 className="home-action"
-                onClick={() => navigate('deposit')}
-              >
-                <span className="home-action-icon">＋</span>
-                <span>Top Up Wallet</span>
-              </button>
-
-              <button
-                className="home-action"
                 onClick={() => navigate('settings')}
               >
                 <span className="home-action-icon">⚙</span>
