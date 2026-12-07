@@ -228,8 +228,13 @@ useEffect(() => {
   if (page !== 'orders' || !customerUser?.id) return;
 
   loadCustomerOrders();
+
+  const timer = setInterval(() => {
+    loadCustomerOrders();
+  }, 30000);
+
+  return () => clearInterval(timer);
 }, [page, customerUser?.id]);
-  
 useEffect(() => {
   const params = new URLSearchParams(window.location.search);
   const reference = params.get('afa_reference');
