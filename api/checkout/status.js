@@ -241,56 +241,7 @@ replacement_status: order.replacement_status || null,
         message: 'Payment confirmed. Your data order is awaiting supplier confirmation.'
       });
     }
-    let supplierResponse;
-
-    try {
-      supplierResponse = await fetch(
-        `https://api.kingflexygh.com/api/v2/orders/${encodeURIComponent(reference)}`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: apiKey,
-            Accept: 'application/json'
-          }
-        }
-      );
-    } catch (error) {
-      console.error(
-        'Supplier status request failed:',
-        error.message
-      );
-
-      return res.status(200).json({
-        success: true,
-        reference,
-        payment_status: 'paid',
-        status: 'processing',
-        message: 'Payment confirmed. We are waiting for the supplier status update.'
-      });
-    }
-
-    let supplierResult;
-
-    try {
-      supplierResult = await supplierResponse.json();
-    } catch {
-      supplierResult = null;
-    }
-
-    if (
-      !supplierResponse.ok ||
-      supplierResult?.success !== true ||
-      !supplierResult?.data
-    ) {
-      return res.status(200).json({
-        success: true,
-        reference,
-        payment_status: 'paid',
-        status: 'processing',
-        message: 'Payment confirmed. Your data order is awaiting supplier confirmation.'
-      });
-    }
-
+ 
     const data = supplierResult.data;
     const supplierStatus = String(
       data.status || ''
