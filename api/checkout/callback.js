@@ -21,7 +21,7 @@ const NETWORK_MAP = {
   Telecel: 'Telecel'
 };
 
-const SITE_MODE = String(process.env.PAYSTACK_MODE || 'test')
+const SITE_MODE = String(process.env.PAYSTACK_MODE || 'live')
   .trim()
   .toLowerCase();
 
