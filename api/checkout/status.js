@@ -80,24 +80,143 @@ export default async function handler(req, res) {
 
     const order = orders[0];
 
-    // Do not check supplier orders before payment is confirmed.
-    if (order.payment_status !== 'paid') {
-      const currentStatus = String(
-        order.status || 'awaiting_payment'
-      ).toLowerCase();
+       const mode = String(process.env.PAYSTACK_MODE || 'live')
+      .trim()
+      .toLowerCase();
 
-      return res.status(200).json({
-        success: true,
-        reference,
-        payment_status: order.payment_status,
-        status: currentStatus,
-        message: getMessage(currentStatus)
+    if (!['live', 'test'].includes(mode)) {
+      return res.status(500).json({
+        error: 'Invalid Paystack payment mode.'
       });
     }
 
-    const mode = String(process.env.PAYSTACK_MODE || 'live')
-      .trim()
-      .toLowerCase();
+    if (order.payment_status !== 'paid') {
+      if (
+        order.payment_status !== 'pending' ||
+        order.payment_provider !== 'paystack' ||
+        order.status !== 'awaiting_payment'
+      ) {
+        const currentStatus = String(
+          order.status || 'awaiting_payment'
+        ).toLowerCase();
+
+        return res.status(200).json({
+          success: true,
+          reference,
+          payment_status: order.payment_status,
+          status: currentStatus,
+          message: getMessage(currentStatus)
+        });
+      }
+
+      const secretKey = process.env.PAYSTACK_SECRET_KEY;
+
+      if (
+        !secretKey ||
+        (mode === 'live' && !secretKey.startsWith('sk_live_')) ||
+        (mode === 'test' && !secretKey.startsWith('sk_test_'))
+      ) {
+        return res.status(500).json({
+          error: 'Paystack configuration is invalid.'
+        });
+      }
+
+      let verification;
+
+      try {
+        const verifyResponse = await fetch(
+          `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${secretKey}`,
+              Accept: 'application/json'
+            }
+          }
+        );
+
+        verification = await verifyResponse.json();
+
+        if (!verifyResponse.ok) {
+          throw new Error('Paystack verification request failed.');
+        }
+      } catch (error) {
+        console.error('Paystack status verification failed:', error.message);
+
+        return res.status(200).json({
+          success: true,
+          reference,
+          payment_status: 'pending',
+          status: 'awaiting_payment',
+          message: 'Waiting for Paystack payment confirmation.'
+        });
+      }
+
+      const transaction = verification?.data;
+      const amountPesewas = Number(transaction?.amount);
+
+      if (
+        verification?.status !== true ||
+        transaction?.status !== 'success' ||
+        transaction?.reference !== reference ||
+        transaction?.currency !== 'GHS'
+      ) {
+        return res.status(200).json({
+          success: true,
+          reference,
+          payment_status: 'pending',
+          status: 'awaiting_payment',
+          message: 'Waiting for Paystack payment confirmation.'
+        });
+      }
+
+      if (
+        !Number.isInteger(amountPesewas) ||
+        amountPesewas !== Number(order.retail_price_pesewas)
+      ) {
+        return res.status(409).json({
+          success: false,
+          reference,
+          payment_status: 'pending',
+          status: 'awaiting_payment',
+          message: 'Payment amount does not match this order.'
+        });
+      }
+
+      const claimed = await sql`
+        UPDATE public.guest_data_orders
+        SET payment_status = 'paid',
+            payment_provider_reference = ${reference},
+            payment_response = ${JSON.stringify(transaction)}::jsonb,
+            status = 'submitting',
+            supplier_status = 'submitting',
+            updated_at = now()
+        WHERE reference = ${reference}
+          AND payment_status = 'pending'
+          AND status = 'awaiting_payment'
+          AND retail_price_pesewas = ${amountPesewas}
+        RETURNING reference
+      `;
+
+      if (!claimed.length) {
+        const latest = await sql`
+          SELECT payment_status, status
+          FROM public.guest_data_orders
+          WHERE reference = ${reference}
+          LIMIT 1
+        `;
+
+        if (latest[0]?.payment_status !== 'paid') {
+          return res.status(200).json({
+            success: true,
+            reference,
+            payment_status: latest[0]?.payment_status || 'pending',
+            status: latest[0]?.status || 'awaiting_payment',
+            message: 'Your payment is still being reconciled.'
+          });
+        }
+      }
+    }
 
     // Test-mode Paystack payments must never cause real bundle delivery.
     if (
