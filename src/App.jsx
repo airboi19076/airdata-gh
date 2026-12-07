@@ -475,7 +475,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
   useEffect(() => {
     if (
       !reference ||
-      !['pending', 'processing', 'awaiting_payment', 'submitting'].includes(orderStatus)
+     !['pending', 'queued', 'blacklisted', 'processing', 'awaiting_payment', 'submitting'].includes(orderStatus)
     ) return;
 
     checkOrderStatus(true);
