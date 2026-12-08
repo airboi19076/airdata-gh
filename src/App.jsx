@@ -3061,22 +3061,6 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
                   }}
                 />
 
-                <label htmlFor="customer-email">
-                  Email Address for Paystack Payment
-                </label>
-                <input
-                  id="customer-email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={event => {
-                    setEmail(event.target.value);
-                    setMessage('');
-                  }}
-                />
-
                 <button
                   className="primary"
                   onClick={orderNow}
