@@ -730,6 +730,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
       fullName,
       phone,
       email,
+      occupation,
       dateOfBirth,
       idNumber,
       region,
