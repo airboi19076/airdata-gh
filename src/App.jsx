@@ -93,14 +93,16 @@ const [agentLoading, setAgentLoading] = useState(
   const [replacementBusyRef, setReplacementBusyRef] = useState('');
   const [digitalService, setDigitalService] = useState('afa');
     const [afaForm, setAfaForm] = useState({
-    fullName: '',
-    phone: '',
-    email: '',
-    dateOfBirth: '',
-    idNumber: '',
-    region: '',
-    town: ''
-  });
+    const [afaForm, setAfaForm] = useState({
+  fullName: '',
+  phone: '',
+  email: '',
+  occupation: '',
+  dateOfBirth: '',
+  idNumber: '',
+  region: '',
+  town: ''
+});
 
   const [afaLoading, setAfaLoading] = useState(false);
   const [afaReference, setAfaReference] = useState('');
