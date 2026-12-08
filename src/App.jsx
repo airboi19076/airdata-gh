@@ -71,6 +71,7 @@ const [notificationsSeen, setNotificationsSeen] = useState(false);
   const [selected, setSelected] = useState(networkBundles.MTN[0]);
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [phone, setPhone] = useState('');
+const [checkoutEmail, setCheckoutEmail] = useState('');
   const [agentCode] = useState(
   () => new URLSearchParams(window.location.search).get('agent') || ''
 );
@@ -574,11 +575,18 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
     setOrderStatus('');
   }
 
-  async function orderNow() {
-    if (loading) return;
-
-    if (!/^0\d{9}$/.test(phone)) {
+      if (!/^0\d{9}$/.test(phone)) {
       setMessage('Enter a valid 10-digit Ghana phone number.');
+      setOrderStatus('error');
+      return;
+    }
+
+    const paymentEmail = String(
+      customerUser?.email || checkoutEmail
+    ).trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(paymentEmail)) {
+      setMessage('Enter a valid email address for your payment.');
       setOrderStatus('error');
       return;
     }
@@ -604,6 +612,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
   network,
   volume_gb: Number.parseInt(selected[0], 10),
   recipient: phone,
+  email: paymentEmail,
   agent_code: agentCode || null
 })
       });
