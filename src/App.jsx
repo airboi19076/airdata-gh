@@ -3359,6 +3359,15 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
                       required
                     />
 
+                    <label>Occupation</label>
+<input
+  type="text"
+  value={afaForm.occupation}
+  onChange={event => updateAfa('occupation', event.target.value)}
+  placeholder="Enter your occupation"
+  required
+/>
+
                     <label>Date of Birth</label>
                     <input
                       type="date"
