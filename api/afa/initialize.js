@@ -107,14 +107,16 @@ export default async function handler(req, res) {
     reference = `ADGH-AFA-${randomUUID()}`;
 
     const encryptedData = encryptAfaData({
-      full_name: fullName,
-      phone,
-      id_type: 'Ghana Card',
-      id_number: idNumber,
-      date_of_birth: dateOfBirth,
-      region,
-      location
-    });
+      const encryptedData = encryptAfaData({
+  full_name: fullName,
+  phone,
+  occupation,
+  id_type: 'Ghana Card',
+  id_number: idNumber,
+  date_of_birth: dateOfBirth,
+  region,
+  location
+});
 
     await sql`
       INSERT INTO public.afa_registration_orders (
