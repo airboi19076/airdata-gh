@@ -741,6 +741,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
       !fullName.trim() ||
       !/^0\d{9}$/.test(phone) ||
       !email.trim() ||
+      !occupation.trim() ||
       !dateOfBirth ||
       !/^GHA-[A-Z0-9]{9}-[A-Z0-9]$/i.test(idNumber.trim()) ||
       !region ||
