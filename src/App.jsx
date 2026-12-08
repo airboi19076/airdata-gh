@@ -583,12 +583,6 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setMessage('Enter a valid email address for your Paystack payment.');
-      setOrderStatus('error');
-      return;
-    }
-
     setLoading(true);
     setMessage('Preparing your secure payment...');
     setOrderStatus('pending');
