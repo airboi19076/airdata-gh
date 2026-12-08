@@ -575,7 +575,11 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
     setOrderStatus('');
   }
 
-      if (!/^0\d{9}$/.test(phone)) {
+      
+  async function orderNow() {
+    if (loading) return;
+
+    if (!/^0\d{9}$/.test(phone)) {
       setMessage('Enter a valid 10-digit Ghana phone number.');
       setOrderStatus('error');
       return;
@@ -596,7 +600,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
     setOrderStatus('pending');
 
     try {
-            const checkoutHeaders = {
+      const checkoutHeaders = {
         'Content-Type': 'application/json'
       };
 
@@ -609,12 +613,12 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
         method: 'POST',
         headers: checkoutHeaders,
         body: JSON.stringify({
-  network,
-  volume_gb: Number.parseInt(selected[0], 10),
-  recipient: phone,
-  email: paymentEmail,
-  agent_code: agentCode || null
-})
+          network,
+          volume_gb: Number.parseInt(selected[0], 10),
+          recipient: phone,
+          email: paymentEmail,
+          agent_code: agentCode || null
+        })
       });
 
       const result = await response.json();
@@ -628,7 +632,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
       }
 
       setReference(result.reference);
-            setOrderStatus('awaiting_payment');
+      setOrderStatus('awaiting_payment');
       setMessage('Your order has been created. Redirecting to payment...');
       setShowOrderModal(false);
       window.location.href = result.payment_url;
@@ -639,6 +643,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
       setLoading(false);
     }
   }
+
 
   async function checkOrderStatus(silent = false) {
     if (!reference) return;
