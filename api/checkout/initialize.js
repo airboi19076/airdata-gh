@@ -46,10 +46,10 @@ export default async function handler(req, res) {
     .toUpperCase();
 
   const email = String(
-    req.body?.email ||
-    process.env.PAYSTACK_CUSTOMER_EMAIL ||
-    'samasumadu33@gmail.com'
-  ).trim();
+  customerUser?.email ||
+  req.body?.email ||
+  ''
+).trim().toLowerCase();
 
   if (!RETAIL_PRICES[network]) {
     return res.status(400).json({
