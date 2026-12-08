@@ -67,6 +67,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Enter a valid email address.' });
   }
 
+  if (!occupation || occupation.length > 100) {
+  return res.status(400).json({
+    error: 'Enter a valid occupation.'
+  });
+}
+  
   if (!isAdult(dateOfBirth)) {
     return res.status(400).json({
       error: 'The AFA applicant must be at least 18 years old.'
