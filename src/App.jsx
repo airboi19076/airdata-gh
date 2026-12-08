@@ -224,8 +224,15 @@ async function loadCustomerOrders() {
     setOrdersLoading(false);
   }
 }
+
 useEffect(() => {
-  if (page !== 'orders' || !customerUser?.id) return;
+  if (!customerUser?.id) {
+    setCustomerOrders([]);
+    setTotalSpentPesewas(0);
+    return;
+  }
+
+  if (!['dashboard', 'orders'].includes(page)) return;
 
   loadCustomerOrders();
 
@@ -235,6 +242,7 @@ useEffect(() => {
 
   return () => clearInterval(timer);
 }, [page, customerUser?.id]);
+
 useEffect(() => {
   const params = new URLSearchParams(window.location.search);
   const reference = params.get('afa_reference');
