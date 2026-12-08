@@ -2674,5 +2674,11 @@ footer small {
     display: none !important;
   }
 }
+/* Make all website writings normal weight */
+body *,
+body *::before,
+body *::after {
+  font-weight: 400 !important;
+}
 
 
