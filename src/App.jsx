@@ -610,7 +610,6 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
   network,
   volume_gb: Number.parseInt(selected[0], 10),
   recipient: phone,
-  email: email.trim(),
   agent_code: agentCode || null
 })
       });
