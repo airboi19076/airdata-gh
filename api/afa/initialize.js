@@ -50,6 +50,7 @@ export default async function handler(req, res) {
   const fullName = String(body.full_name || '').trim();
   const phone = String(body.phone || '').trim();
   const email = String(body.email || '').trim().toLowerCase();
+  const occupation = String(body.occupation || '').trim();
   const dateOfBirth = String(body.date_of_birth || '').trim();
   const idNumber = String(body.id_number || '').trim().toUpperCase();
   const region = String(body.region || '').trim();
