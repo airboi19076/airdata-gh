@@ -2674,11 +2674,10 @@ footer small {
     display: none !important;
   }
 }
-/* Make all website writings normal weight */
+/* Balanced website typography */
 body *,
 body *::before,
 body *::after {
-  font-weight: 400 !important;
+  font-weight: 500 !important;
 }
-
 
