@@ -765,6 +765,7 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
           full_name: fullName.trim(),
           phone,
           email: email.trim(),
+          occupation: occupation.trim(),
           date_of_birth: dateOfBirth,
           id_number: idNumber.trim().toUpperCase(),
           region,
