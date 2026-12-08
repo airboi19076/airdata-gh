@@ -3043,7 +3043,32 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
                   Total: <strong>GH₵{getBundlePrice(selected)}</strong>
                 </div>
 
-                <label htmlFor="recipient-phone">Recipient Phone Number</label>
+               {!customerUser && (
+  <>
+    <label htmlFor="checkout-email">Your Email Address</label>
+    <input
+      id="checkout-email"
+      type="email"
+      inputMode="email"
+      autoComplete="email"
+      placeholder="Enter your email address"
+      value={checkoutEmail}
+      onChange={event => {
+        setCheckoutEmail(event.target.value);
+        setMessage('');
+      }}
+      required
+    />
+  </>
+)}
+
+{customerUser?.email && (
+  <p className="muted">
+    Payment email: {customerUser.email}
+  </p>
+)}
+
+<label htmlFor="recipient-phone">Recipient Phone Number</label>
                 <input
                   id="recipient-phone"
                   type="tel"
