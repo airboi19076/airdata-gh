@@ -72,6 +72,12 @@ const [notificationsSeen, setNotificationsSeen] = useState(false);
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [phone, setPhone] = useState('');
 const [checkoutEmail, setCheckoutEmail] = useState('');
+  const [numberVerification, setNumberVerification] = useState('idle');
+const [verifiedRecipient, setVerifiedRecipient] = useState('');
+const [verifiedNetwork, setVerifiedNetwork] = useState('');
+const [verificationMessage, setVerificationMessage] = useState('');
+const [verifyingNumber, setVerifyingNumber] = useState(false);
+const verificationRequestRef = useRef(0);
   const [agentCode] = useState(
   () => new URLSearchParams(window.location.search).get('agent') || ''
 );
@@ -567,15 +573,88 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
 }
 
   function changeNetwork(value) {
-    setNetwork(value);
-    setSelected(networkBundles[value][0]);
-    setPhone('');
-    setMessage('');
-    setReference('');
-    setOrderStatus('');
-  }
+  verificationRequestRef.current += 1;
 
-      
+  setNetwork(value);
+  setSelected(networkBundles[value][0]);
+  setPhone('');
+  setNumberVerification('idle');
+  setVerifiedRecipient('');
+  setVerifiedNetwork('');
+  setVerificationMessage('');
+  setVerifyingNumber(false);
+  setMessage('');
+  setReference('');
+  setOrderStatus('');
+}
+
+async function verifyRecipientNumber(
+  recipient = phone,
+  selectedNetwork = network
+) {
+  if (!/^0\d{9}$/.test(recipient)) return;
+
+  const requestId = ++verificationRequestRef.current;
+
+  setNumberVerification('checking');
+  setVerifyingNumber(true);
+  setVerifiedRecipient('');
+  setVerifiedNetwork('');
+  setVerificationMessage('Checking number with King Flexy...');
+
+  try {
+    const response = await fetch('/api/checkout/verify-number', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        network: selectedNetwork,
+        recipient
+      })
+    });
+
+    const result = await response.json();
+
+    if (requestId !== verificationRequestRef.current) return;
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(
+        result.error || 'Number verification failed.'
+      );
+    }
+
+    if (result.allowed === true) {
+      setNumberVerification('verified');
+      setVerifiedRecipient(recipient);
+      setVerifiedNetwork(selectedNetwork);
+
+      setVerificationMessage(
+        selectedNetwork === 'MTN'
+          ? 'Number verified and accepted for MTN data delivery.'
+          : 'Network accepted. Subscriber registration is not checked for this network.'
+      );
+    } else {
+      setNumberVerification('unverified');
+      setVerificationMessage(
+        'This number is not registered yet. King Flexy has automatically submitted it for registration. Tap Verify Now to check again.'
+      );
+    }
+
+  } catch (error) {
+    if (requestId === verificationRequestRef.current) {
+      setNumberVerification('error');
+      setVerificationMessage(
+        error.message || 'Verification failed. Please try again.'
+      );
+    }
+  } finally {
+    if (requestId === verificationRequestRef.current) {
+      setVerifyingNumber(false);
+    }
+  }
+}
+  
   async function orderNow() {
     if (loading) return;
 
@@ -584,7 +663,16 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
       setOrderStatus('error');
       return;
     }
-
+if (
+  numberVerification !== 'verified' ||
+  verifiedRecipient !== phone ||
+  verifiedNetwork !== network
+) {
+  setMessage('Please verify the recipient number before making payment.');
+  setOrderStatus('error');
+  return;
+}
+    
     const paymentEmail = String(
       customerUser?.email || checkoutEmail
     ).trim().toLowerCase();
@@ -3082,24 +3170,72 @@ const notificationItems = customerOrders.slice(0, 8).map(order => ({
   </p>
 )}
 
-<label htmlFor="recipient-phone">Recipient Phone Number</label>
-                <input
-                  id="recipient-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  placeholder="e.g. 0241234567"
-                  value={phone}
-                  maxLength={10}
-                  onChange={event => {
-                    setPhone(event.target.value.replace(/\D/g, '').slice(0, 10));
-                    setMessage('');
-                  }}
-                />
+<label htmlFor="recipient-phone">
+  Recipient Phone Number
+</label>
+
+<input
+  id="recipient-phone"
+  type="tel"
+  inputMode="numeric"
+  placeholder="e.g. 0241234567"
+  value={phone}
+  maxLength={10}
+  onChange={event => {
+    verificationRequestRef.current += 1;
+    setPhone(
+      event.target.value.replace(/\D/g, '').slice(0, 10)
+    );
+    setNumberVerification('idle');
+    setVerifiedRecipient('');
+    setVerifiedNetwork('');
+    setVerificationMessage('');
+    setVerifyingNumber(false);
+    setMessage('');
+  }}
+/>
+
+{phone.length === 10 && (
+  <div className="status" role="status">
+    {numberVerification === 'checking' && (
+      <p>Checking number with King Flexy...</p>
+    )}
+
+    {numberVerification === 'verified' && (
+      <p>✅ {verificationMessage}</p>
+    )}
+
+    {numberVerification === 'unverified' && (
+      <p>❌ {verificationMessage}</p>
+    )}
+
+    {numberVerification === 'error' && (
+      <p>⚠️ {verificationMessage}</p>
+    )}
+
+    {(numberVerification === 'unverified' ||
+      numberVerification === 'error') && (
+      <button
+        type="button"
+        className="primary"
+        onClick={() => verifyRecipientNumber()}
+        disabled={verifyingNumber}
+      >
+        {verifyingNumber ? 'Verifying...' : 'Verify Now'}
+      </button>
+    )}
+  </div>
+)}
 
                 <button
                   className="primary"
                   onClick={orderNow}
-                  disabled={loading}
+                  disabled={
+  loading ||
+  numberVerification !== 'verified' ||
+  verifiedRecipient !== phone ||
+  verifiedNetwork !== network
+}
                 >
                   {loading ? 'Please wait...' : `Pay GH₵${selected[1]} and Buy Data`}
                 </button>
