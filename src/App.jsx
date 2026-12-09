@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import InScopeAI from './InScopeAI';
 import Admin from './Admin';
 import { authClient } from './auth-client';
@@ -170,6 +170,15 @@ useEffect(() => {
   };
 }, []);
 
+useEffect(() => {
+  if (phone.length !== 10) return;
+
+  const timer = setTimeout(() => {
+    verifyRecipientNumber(phone, network);
+  }, 400);
+
+  return () => clearTimeout(timer);
+}, [phone, network]);
   
 async function getCustomerAccessToken() {
   const response = await fetch(
