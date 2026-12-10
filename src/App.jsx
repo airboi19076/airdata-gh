@@ -2228,6 +2228,72 @@ if (
           main { padding-bottom: 100px; }
         }
 
+
+/* AIRDATA GH CHRISTMAS THEME */
+.topbar {
+  border-top: 3px solid #d8ad45;
+  background: linear-gradient(110deg, #06172e, #0b3151 58%, #123d36);
+}
+
+.topbar .brand {
+  position: relative;
+}
+
+.topbar .brand::after {
+  content: "🎅🏽";
+  position: absolute;
+  top: -21px;
+  right: -13px;
+  font-size: 19px;
+  transform: rotate(17deg);
+}
+
+.christmas-greeting {
+  position: relative;
+  z-index: 9;
+  padding: 9px;
+  color: #fff8df;
+  background: linear-gradient(90deg, #8d1725, #17613e, #8d1725);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: .38;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, white 98%, transparent),
+    radial-gradient(2px 2px at 90px 80px, white 98%, transparent),
+    radial-gradient(2px 2px at 150px 40px, white 98%, transparent);
+  background-size: 260px 180px;
+  animation: christmasSnowFall 18s linear infinite;
+}
+
+@keyframes christmasSnowFall {
+  from { background-position: 0 -180px; }
+  to { background-position: 0 180px; }
+}
+
+.christmas-tree-decoration {
+  position: fixed;
+  right: 9px;
+  bottom: 92px;
+  z-index: 7;
+  pointer-events: none;
+  font-size: 29px;
+}
+
+@media (max-width: 520px) {
+  .christmas-greeting {
+    font-size: 9px;
+    padding: 8px 5px;
+  }
+}
+
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after {
             animation-duration: .01ms !important;
@@ -2235,6 +2301,16 @@ if (
           }
         }
       `}</style>
+
+      
+{!showSplash && (
+  <>
+    <div className="christmas-snow" aria-hidden="true" />
+    <div className="christmas-tree-decoration" aria-hidden="true">
+      🎄
+    </div>
+  </>
+)}
 
       {showSplash && (
         <div className="splash">
@@ -2294,6 +2370,11 @@ if (
               </button>
             </div>
           </header>
+          
+<div className="christmas-greeting" role="note">
+  🎄 SEASON’S GREETINGS — Merry Christmas from AirData GH! 🎁
+</div>
+
 
           {showNotifications && (
             <div style={{
