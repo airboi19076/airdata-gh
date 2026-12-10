@@ -1,130 +1,209 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { authClient } from './auth-client';
 import './Admin.css';
 
 const ADMIN_EMAIL = 'samasumadu33@gmail.com';
-
 const AUTH_BASE_URL =
   'https://ep-crimson-cloud-bfxxocl4.neonauth.c-5.us-west-2.aws.neon.tech/neondb/auth';
 
-// Get a real JWT directly from Neon Auth.
+const pageStyle = {
+  minHeight: '100vh',
+  padding: '20px',
+  background: '#071426',
+  color: '#fff',
+  boxSizing: 'border-box'
+};
+
+const panelStyle = {
+  background: '#10243b',
+  border: '1px solid #24496b',
+  borderRadius: 14,
+  padding: 18,
+  marginBottom: 18
+};
+
+const buttonStyle = {
+  background: '#087eac',
+  color: '#fff',
+  border: 0,
+  borderRadius: 9,
+  padding: '11px 15px',
+  cursor: 'pointer',
+  fontWeight: 700
+};
+
 async function getAdminAccessToken() {
   const response = await fetch(`${AUTH_BASE_URL}/token`, {
     method: 'GET',
     credentials: 'include',
-    headers: {
-      Accept: 'application/json',
-    },
+    headers: { Accept: 'application/json' }
   });
 
   let data;
-
   try {
     data = await response.json();
   } catch {
-    throw new Error(
-      `Neon Auth returned an invalid response (HTTP ${response.status}).`
-    );
+    throw new Error(`Authentication response was invalid (${response.status}).`);
   }
 
   if (!response.ok) {
-    throw new Error(
-      data?.message ||
-      data?.error ||
-      `Could not obtain administrator token (HTTP ${response.status}).`
-    );
+    throw new Error(data?.message || data?.error || 'Could not obtain admin token.');
   }
 
   const token = data?.token;
-
-  if (
-    typeof token !== 'string' ||
-    token.split('.').length !== 3
-  ) {
-    throw new Error(
-      'Neon Auth did not return a valid administrator JWT. Please sign in again.'
-    );
+  if (typeof token !== 'string' || token.split('.').length !== 3) {
+    throw new Error('A valid administrator token was not returned. Sign in again.');
   }
 
   return token;
 }
 
-async function readApiResponse(response, fallbackMessage) {
-  let data;
+async function adminRequest(path, options = {}) {
+  const token = await getAdminAccessToken();
 
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${token}`,
+      ...(options.body ? { 'Content-Type': 'application/json' } : {})
+    }
+  });
+
+  let data;
   try {
     data = await response.json();
   } catch {
-    throw new Error(
-      `${fallbackMessage} (HTTP ${response.status}).`
-    );
+    throw new Error(`Server returned an invalid response (${response.status}).`);
   }
 
   if (!response.ok) {
-    throw new Error(
-      data?.error || data?.message || fallbackMessage
-    );
+    throw new Error(data?.error || data?.message || 'Request failed.');
   }
 
   return data;
 }
 
+function money(pesewas) {
+  return `GH₵${(Number(pesewas || 0) / 100).toFixed(2)}`;
+}
+
+function dateText(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+}
+
+function DataTable({ columns, rows, emptyText = 'No records found.' }) {
+  return (
+    <div style={{ overflowX: 'auto', borderRadius: 10 }}>
+      <table style={{
+        width: '100%',
+        minWidth: 760,
+        borderCollapse: 'collapse',
+        textAlign: 'left'
+      }}>
+        <thead>
+          <tr>
+            {columns.map(column => (
+              <th key={column.key} style={{
+                padding: 13,
+                color: '#27d9ff',
+                borderBottom: '1px solid #24496b',
+                whiteSpace: 'nowrap',
+                fontSize: 12
+              }}>
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length} style={{
+                padding: 25,
+                color: '#91a9c3',
+                textAlign: 'center'
+              }}>
+                {emptyText}
+              </td>
+            </tr>
+          ) : rows.map((row, index) => (
+            <tr key={row.id || row.reference || row.user_id || index}>
+              {columns.map(column => (
+                <td key={column.key} style={{
+                  padding: 13,
+                  color: '#e2edf8',
+                  borderBottom: '1px solid #203a55',
+                  fontSize: 12,
+                  verticalAlign: 'top'
+                }}>
+                  {column.render
+                    ? column.render(row)
+                    : (row[column.key] ?? '—')}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function Admin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [loggedIn, setLoggedIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginMessage, setLoginMessage] = useState('');
 
   const [activeSection, setActiveSection] = useState('Dashboard');
   const [users, setUsers] = useState([]);
-  const [usersLoading, setUsersLoading] = useState(false);
-  const [usersError, setUsersError] = useState('');
-  const [deleteError, setDeleteError] = useState('');
-  const [deleteSuccess, setDeleteSuccess] = useState('');
+  const [orders, setOrders] = useState([]);
+  const [wallets, setWallets] = useState([]);
+  const [deposits, setDeposits] = useState([]);
+  const [overview, setOverview] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [pageError, setPageError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [search, setSearch] = useState('');
+  const [orderFilter, setOrderFilter] = useState('all');
   const [deletingUserId, setDeletingUserId] = useState('');
 
-  const loadUsers = useCallback(async () => {
-    setUsersLoading(true);
-    setUsersError('');
+  const loadAdminData = useCallback(async () => {
+    setLoading(true);
+    setPageError('');
+    setSuccessMessage('');
 
     try {
-      const token = await getAdminAccessToken();
+      const [userData, adminData] = await Promise.all([
+        adminRequest('/api/admin/users'),
+        adminRequest('/api/admin/data')
+      ]);
 
-      const response = await fetch('/api/admin/users', {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await readApiResponse(
-        response,
-        'Could not load registered users.'
-      );
-
-      setUsers(Array.isArray(data.users) ? data.users : []);
+      setUsers(Array.isArray(userData.users) ? userData.users : []);
+      setOrders(Array.isArray(adminData.orders) ? adminData.orders : []);
+      setWallets(Array.isArray(adminData.wallets) ? adminData.wallets : []);
+      setDeposits(Array.isArray(adminData.deposits) ? adminData.deposits : []);
+      setOverview(adminData.overview || {});
     } catch (error) {
-      setUsersError(error.message || 'Failed to load users.');
+      setPageError(error.message || 'Could not load administrator data.');
     } finally {
-      setUsersLoading(false);
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (loggedIn) {
-      loadUsers();
-    }
-  }, [loggedIn, loadUsers]);
+    if (loggedIn) loadAdminData();
+  }, [loggedIn, loadAdminData]);
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage('');
-
-    let stage = 'Checking administrator email';
+  const handleLogin = async event => {
+    event.preventDefault();
+    setLoginLoading(true);
+    setLoginMessage('');
 
     try {
       const cleanEmail = email.trim().toLowerCase();
@@ -133,53 +212,30 @@ export default function Admin() {
         throw new Error('Administrator email required.');
       }
 
-      if (!password) {
-        throw new Error('Please enter your password.');
-      }
-
-      stage = 'Signing in through Neon Auth';
-
       const result = await authClient.signIn.email({
         email: cleanEmail,
-        password,
+        password
       });
 
-      if (result.error) {
-        throw new Error(result.error.message);
+      if (result?.error) {
+        throw new Error(result.error.message || 'Sign-in failed.');
       }
 
-      stage = 'Getting administrator access token';
-
-      const token = await getAdminAccessToken();
-
-      stage = 'Verifying administrator access';
-
-      const verification = await fetch('/api/admin/verify', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const verification = await adminRequest('/api/admin/verify', {
+        method: 'POST'
       });
 
-      const verificationData = await readApiResponse(
-        verification,
-        'Administrator verification failed.'
-      );
-
-      if (!verificationData.authorised) {
-        throw new Error(
-          'This account is not authorised as an administrator.'
-        );
+      if (!verification.authorised) {
+        throw new Error('This account is not authorised as an administrator.');
       }
 
       setLoggedIn(true);
-      setMessage('');
+      setActiveSection('Dashboard');
+      setPassword('');
     } catch (error) {
-      setMessage(
-        `${stage}: ${error.message || 'Login failed.'}`
-      );
+      setLoginMessage(error.message || 'Administrator login failed.');
     } finally {
-      setLoading(false);
+      setLoginLoading(false);
     }
   };
 
@@ -187,69 +243,53 @@ export default function Admin() {
     try {
       await authClient.signOut();
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('Admin logout error:', error);
     }
 
     setLoggedIn(false);
     setUsers([]);
+    setOrders([]);
+    setWallets([]);
+    setDeposits([]);
+    setOverview({});
     setPassword('');
     setActiveSection('Dashboard');
-    setDeleteError('');
-    setDeleteSuccess('');
-    setUsersError('');
+    setPageError('');
+    setSuccessMessage('');
   };
 
-  const handleDeleteUser = async (user) => {
+  const deleteUser = async user => {
     if (!user?.id) {
-      setDeleteError('Customer ID is missing.');
+      setPageError('Customer ID is missing.');
       return;
     }
 
-    if (
-      String(user.email || '').trim().toLowerCase() === ADMIN_EMAIL
-    ) {
-      setDeleteError('The administrator account cannot be deleted.');
+    if (String(user.email || '').toLowerCase() === ADMIN_EMAIL) {
+      setPageError('The administrator account is protected.');
       return;
     }
 
     const confirmed = window.confirm(
-      `Are you sure you want to permanently delete ${user.name || user.email}'s account? This action cannot be undone.`
+      `Permanently delete ${user.name || user.email}'s account? This cannot be undone.`
     );
 
     if (!confirmed) return;
 
     setDeletingUserId(user.id);
-    setDeleteError('');
-    setDeleteSuccess('');
+    setPageError('');
+    setSuccessMessage('');
 
     try {
-      const token = await getAdminAccessToken();
-
-      const response = await fetch('/api/admin/delete-user', {
+      await adminRequest('/api/admin/delete-user', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userId: user.id,
-        }),
+        body: JSON.stringify({ userId: user.id })
       });
 
-      await readApiResponse(
-        response,
-        'Could not delete customer account.'
-      );
-
-      setUsers((currentUsers) =>
-        currentUsers.filter((item) => item.id !== user.id)
-      );
-
-      setDeleteSuccess(
-        `${user.name || user.email}'s account was deleted successfully.`
-      );
+      setUsers(current => current.filter(item => item.id !== user.id));
+      setSuccessMessage('Customer account deleted successfully.');
+      await loadAdminData();
     } catch (error) {
-      setDeleteError(error.message || 'Account deletion failed.');
+      setPageError(error.message || 'Could not delete customer.');
     } finally {
       setDeletingUserId('');
     }
@@ -261,616 +301,589 @@ export default function Admin() {
     'Orders',
     'Wallets',
     'Deposits',
-    'Settings',
+    'Settings'
   ];
 
-  if (loggedIn) {
-    return (
-      <div style={styles.page}>
-        <div style={styles.dashboard}>
-          <header style={styles.topbar}>
-            <div>
-              <h1 style={styles.heading}>
-                AIRDATA <span style={{ color: '#27d9ff' }}>GH</span>
-              </h1>
-              <p style={styles.subheading}>
-                Administrator Control Center
-              </p>
-            </div>
+  const filteredUsers = users.filter(user => {
+    const term = search.toLowerCase();
+    return [
+      user.name,
+      user.email,
+      user.phone,
+      user.id
+    ].some(value => String(value || '').toLowerCase().includes(term));
+  });
 
-            <button style={styles.logout} onClick={handleLogout}>
-              Logout
-            </button>
+  const filteredOrders = orders.filter(order => {
+    const status = String(order.status || '').toLowerCase();
+    const payment = String(order.payment_status || '').toLowerCase();
+
+    const matchesFilter =
+      orderFilter === 'all' ||
+      (orderFilter === 'pending' &&
+        (status.includes('pending') || status.includes('awaiting') ||
+         payment.includes('pending'))) ||
+      (orderFilter === 'processing' &&
+        (status.includes('processing') || status.includes('queued') ||
+         status.includes('submitting'))) ||
+      (orderFilter === 'completed' &&
+        (status === 'completed' || status === 'delivered')) ||
+      (orderFilter === 'failed' &&
+        (status.includes('failed') || status.includes('refunded')));
+
+    const term = search.toLowerCase();
+    const matchesSearch = [
+      order.reference,
+      order.customer_email,
+      order.item,
+      order.recipient,
+      order.category,
+      order.status
+    ].some(value => String(value || '').toLowerCase().includes(term));
+
+    return matchesFilter && matchesSearch;
+  });
+
+  if (!loggedIn) {
+    return (
+      <main className="admin-login-page">
+        <div className="admin-background-glow glow-left" />
+        <div className="admin-background-glow glow-right" />
+
+        <div className="admin-container">
+          <header className="admin-header">
+            <div className="admin-brand">
+              <div className="admin-logo">AD</div>
+              <div className="admin-brand-text">
+                AIRDATA <span>GH</span>
+              </div>
+            </div>
+            <div className="admin-header-status">
+              <span className="admin-status-dot" />
+              ADMINISTRATOR PORTAL
+            </div>
           </header>
 
-          <nav style={styles.navigation}>
-            {menuItems.map((item) => (
-              <button
-                key={item}
-                onClick={() => setActiveSection(item)}
-                style={{
-                  ...styles.navButton,
-                  ...(activeSection === item ? styles.activeNav : {}),
-                }}
-              >
-                {item}
-              </button>
-            ))}
-          </nav>
+          <section className="admin-intro">
+            <div className="admin-label">
+              <span className="admin-label-line" />
+              MANAGEMENT ACCESS
+            </div>
+            <h1>
+              Control your
+              <br />
+              <span>business smarter.</span>
+            </h1>
+            <p>
+              Welcome to the AirData GH command center.
+              Manage your platform through secure administrator access.
+            </p>
+          </section>
 
-          {activeSection === 'Dashboard' && (
-            <section>
-              <h2 style={styles.sectionTitle}>Dashboard Overview</h2>
-              <p style={styles.subheading}>
-                Welcome back, Administrator. Here is your website activity.
-              </p>
+          <section className="admin-login-card">
+            <div className="admin-card-header">
+              <div className="admin-card-logo">AD</div>
+              <div className="admin-secure-status">
+                <span />
+                SECURE CONNECTION
+              </div>
+            </div>
 
-              <div style={styles.statsGrid}>
-                <div style={styles.statCard}>
-                  <span style={styles.statLabel}>REGISTERED USERS</span>
-                  <h2 style={styles.statNumber}>
-                    {usersLoading ? '...' : users.length}
-                  </h2>
-                  <button
-                    style={styles.smallButton}
-                    onClick={() => setActiveSection('Users')}
-                  >
-                    View Customers →
-                  </button>
-                </div>
+            <div className="admin-card-heading">
+              <span className="admin-eyebrow">WELCOME BACK</span>
+              <h2>Admin <span>Login</span></h2>
+              <p>Sign in to access your management dashboard.</p>
+            </div>
 
-                <div style={styles.statCard}>
-                  <span style={styles.statLabel}>ORDERS</span>
-                  <h2 style={styles.statNumber}>—</h2>
-                  <span style={styles.statNote}>Connection pending</span>
-                </div>
-
-                <div style={styles.statCard}>
-                  <span style={styles.statLabel}>WALLETS</span>
-                  <h2 style={styles.statNumber}>—</h2>
-                  <span style={styles.statNote}>Connection pending</span>
-                </div>
-
-                <div style={styles.statCard}>
-                  <span style={styles.statLabel}>DEPOSITS</span>
-                  <h2 style={styles.statNumber}>—</h2>
-                  <span style={styles.statNote}>Connection pending</span>
-                </div>
+            <form onSubmit={handleLogin}>
+              <label htmlFor="admin-email">Administrator Email</label>
+              <div className="admin-input-box">
+                <span className="admin-input-icon">✉</span>
+                <input
+                  id="admin-email"
+                  type="email"
+                  value={email}
+                  onChange={event => setEmail(event.target.value)}
+                  placeholder="Enter your admin email"
+                  autoComplete="username"
+                  required
+                />
               </div>
 
-              {usersError && (
-                <p style={styles.error}>{usersError}</p>
-              )}
-
-              <button
-                style={styles.refreshButton}
-                onClick={loadUsers}
-                disabled={usersLoading}
-              >
-                {usersLoading ? 'Refreshing...' : '↻ Refresh Dashboard'}
-              </button>
-            </section>
-          )}
-
-          {activeSection === 'Users' && (
-            <section>
-              <div style={styles.sectionHeader}>
-                <div>
-                  <h2 style={styles.sectionTitle}>
-                    Registered Customers
-                  </h2>
-                  <p style={styles.subheading}>
-                    View customer details and manage registered accounts.
-                  </p>
-                </div>
-
+              <label htmlFor="admin-password">Password</label>
+              <div className="admin-input-box">
+                <span className="admin-input-icon">◆</span>
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={event => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                />
                 <button
-                  style={styles.refreshButton}
-                  onClick={loadUsers}
-                  disabled={usersLoading}
+                  type="button"
+                  className="admin-password-toggle"
+                  onClick={() => setShowPassword(value => !value)}
                 >
-                  {usersLoading ? 'Loading...' : '↻ Refresh'}
+                  {showPassword ? 'HIDE' : 'SHOW'}
                 </button>
               </div>
 
-              <div style={styles.userSummary}>
-                Total registered accounts: <strong>{users.length}</strong>
-              </div>
-
-              {usersError && (
-                <p style={styles.error}>{usersError}</p>
-              )}
-
-              {deleteError && (
-                <p style={styles.error}>{deleteError}</p>
-              )}
-
-              {deleteSuccess && (
-                <p style={styles.success}>{deleteSuccess}</p>
-              )}
-
-              {usersLoading ? (
-                <p style={styles.empty}>Loading customer accounts...</p>
-              ) : users.length === 0 && !usersError ? (
-                <p style={styles.empty}>
-                  No registered customers found yet.
-                </p>
-              ) : (
-                <div style={styles.tableWrapper}>
-                  <table style={styles.table}>
-                    <thead>
-                      <tr>
-                        <th style={styles.th}>Customer</th>
-                        <th style={styles.th}>Email</th>
-                        <th style={styles.th}>Phone Number</th>
-                        <th style={styles.th}>Verification</th>
-                        <th style={styles.th}>Registration Date</th>
-                        <th style={styles.th}>Action</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {users.map((user) => {
-                        const isAdmin =
-                          String(user.email || '').trim().toLowerCase() ===
-                          ADMIN_EMAIL;
-
-                        return (
-                          <tr key={user.id}>
-                            <td style={styles.td}>
-                              {user.name || 'Customer'}
-                              {isAdmin && (
-                                <span style={styles.adminTag}>
-                                  ADMIN
-                                </span>
-                              )}
-                            </td>
-
-                            <td style={styles.td}>
-                              {user.email || '—'}
-                            </td>
-
-                            <td style={styles.td}>
-                              {user.phone || 'Not provided'}
-                            </td>
-
-                            <td style={styles.td}>
-                              <span
-                                style={{
-                                  ...styles.status,
-                                  background: user.emailVerified
-                                    ? '#123f32'
-                                    : '#49351b',
-                                  color: user.emailVerified
-                                    ? '#64e6ac'
-                                    : '#ffd27b',
-                                }}
-                              >
-                                {user.emailVerified
-                                  ? 'Verified'
-                                  : 'Not verified'}
-                              </span>
-                            </td>
-
-                            <td style={styles.td}>
-                              {user.createdAt
-                                ? new Date(user.createdAt).toLocaleString()
-                                : '—'}
-                            </td>
-
-                            <td style={styles.td}>
-                              {isAdmin ? (
-                                <span style={styles.protected}>
-                                  Protected
-                                </span>
-                              ) : (
-                                <button
-                                  style={{
-                                    ...styles.deleteButton,
-                                    ...(deletingUserId === user.id
-                                      ? styles.disabledDelete
-                                      : {}),
-                                  }}
-                                  onClick={() => handleDeleteUser(user)}
-                                  disabled={Boolean(deletingUserId)}
-                                >
-                                  {deletingUserId === user.id
-                                    ? 'Deleting...'
-                                    : 'Delete Account'}
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+              {loginMessage && (
+                <div className="admin-error">
+                  <span>!</span>
+                  {loginMessage}
                 </div>
               )}
-            </section>
-          )}
 
-          {activeSection !== 'Dashboard' &&
-            activeSection !== 'Users' && (
-              <section style={styles.placeholder}>
-                <h2 style={styles.sectionTitle}>{activeSection}</h2>
-                <p style={styles.subheading}>
-                  This section will be connected to the live website in our next steps.
-                </p>
-              </section>
-            )}
+              <button
+                type="submit"
+                className="admin-submit-button"
+                disabled={loginLoading}
+              >
+                <span>
+                  {loginLoading ? 'VERIFYING ACCESS...' : 'SIGN IN TO ADMIN PORTAL'}
+                </span>
+                <span className="admin-arrow">→</span>
+              </button>
+            </form>
 
-          <footer style={styles.footer}>
-            AIRDATA GH ADMINISTRATION
+            <div className="admin-divider">
+              <span />
+              AUTHORIZED PERSONNEL ONLY
+              <span />
+            </div>
+
+            <div className="admin-security-note">
+              ◇ Your administrator account is protected.
+            </div>
+          </section>
+
+          <footer className="admin-footer">
+            © {new Date().getFullYear()} AIRDATA GH
           </footer>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <main className="admin-login-page">
-      <div className="admin-background-glow glow-left" />
-      <div className="admin-background-glow glow-right" />
-
-      <div className="admin-container">
-        <header className="admin-header">
-          <div className="admin-brand">
-            <div className="admin-logo">AD</div>
-            <div className="admin-brand-text">
-              AIRDATA <span>GH</span>
-            </div>
+    <main style={pageStyle}>
+      <div style={{ maxWidth: 1250, margin: '0 auto' }}>
+        <header style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 15,
+          marginBottom: 22
+        }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 27, fontWeight: 900 }}>
+              AIRDATA <span style={{ color: '#27d9ff' }}>GH</span>
+            </h1>
+            <p style={{ color: '#91a9c3', margin: '7px 0' }}>
+              Administrator Control Center
+            </p>
           </div>
 
-          <div className="admin-header-status">
-            <span className="admin-status-dot" />
-            ADMINISTRATOR PORTAL
+          <div style={{ display: 'flex', gap: 9 }}>
+            <button
+              style={buttonStyle}
+              onClick={loadAdminData}
+              disabled={loading}
+            >
+              {loading ? 'Refreshing...' : '↻ Refresh'}
+            </button>
+            <button
+              style={{ ...buttonStyle, background: '#a92f42' }}
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
           </div>
         </header>
 
-        <section className="admin-intro">
-          <div className="admin-label">
-            <span className="admin-label-line" />
-            YOUR MANAGEMENT SPACE
+        <nav style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 8,
+          marginBottom: 22,
+          paddingBottom: 16,
+          borderBottom: '1px solid #203a55'
+        }}>
+          {menuItems.map(item => (
+            <button
+              key={item}
+              onClick={() => {
+                setActiveSection(item);
+                setSearch('');
+                setPageError('');
+                setSuccessMessage('');
+              }}
+              style={{
+                ...buttonStyle,
+                background: activeSection === item ? '#087eac' : '#10243b',
+                border: activeSection === item
+                  ? '1px solid #27d9ff'
+                  : '1px solid #24496b'
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </nav>
+
+        {pageError && (
+          <div role="alert" style={{
+            ...panelStyle,
+            color: '#ff9999',
+            background: '#3d2029'
+          }}>
+            {pageError}
           </div>
+        )}
 
-          <h1>
-            Control your
-            <br />
-            <span>business smarter.</span>
-          </h1>
+        {successMessage && (
+          <div role="status" style={{
+            ...panelStyle,
+            color: '#64e6ac',
+            background: '#123f32'
+          }}>
+            {successMessage}
+          </div>
+        )}
 
-          <p>
-            Welcome to the AirData GH command center.
-            Manage your platform with clarity, confidence
-            and secure administrator access.
-          </p>
+        {loading && (
+          <p style={{ color: '#91a9c3' }}>Loading live AirData GH records...</p>
+        )}
 
-          <div className="admin-highlights">
-            <div className="admin-highlight">
-              <span className="highlight-icon">✦</span>
-              <div>
-                <strong>Smart Management</strong>
-                <small>Your platform, one place</small>
-              </div>
+        {activeSection === 'Dashboard' && (
+          <section>
+            <h2>Dashboard Overview</h2>
+            <p style={{ color: '#91a9c3' }}>
+              Live information retrieved from the AirData GH database.
+            </p>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))',
+              gap: 14,
+              margin: '22px 0'
+            }}>
+              {[
+                ['REGISTERED USERS', overview.users],
+                ['TOTAL ORDERS', overview.orders],
+                ['CUSTOMER WALLETS', overview.wallets],
+                ['WALLET DEPOSITS', overview.deposits],
+                ['AFA REGISTRATIONS', overview.afa],
+                ['RESULTS CHECKERS', overview.checkers]
+              ].map(([label, value]) => (
+                <div key={label} style={panelStyle}>
+                  <span style={{
+                    color: '#92b4d2',
+                    fontSize: 11,
+                    letterSpacing: 1
+                  }}>
+                    {label}
+                  </span>
+                  <h2 style={{
+                    color: '#27d9ff',
+                    fontSize: 34,
+                    margin: '13px 0 0'
+                  }}>
+                    {Number(value || 0).toLocaleString()}
+                  </h2>
+                </div>
+              ))}
             </div>
 
-            <div className="admin-highlight">
-              <span className="highlight-icon">◇</span>
-              <div>
-                <strong>Secure Access</strong>
-                <small>Protected administrator login</small>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="admin-login-card">
-          <div className="admin-card-header">
-            <div className="admin-card-logo">AD</div>
-            <div className="admin-secure-status">
-              <span />
-              SECURE CONNECTION
-            </div>
-          </div>
-
-          <div className="admin-card-heading">
-            <span className="admin-eyebrow">WELCOME BACK</span>
-            <h2>Admin <span>Login</span></h2>
-            <p>Sign in to access your management dashboard.</p>
-          </div>
-
-          <form onSubmit={handleLogin}>
-            <label htmlFor="admin-email">Administrator Email</label>
-
-            <div className="admin-input-box">
-              <span className="admin-input-icon">✉</span>
-              <input
-                id="admin-email"
-                type="email"
-                placeholder="Enter your admin email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="username"
-                required
+            <div style={panelStyle}>
+              <h3 style={{ marginTop: 0 }}>Recent Orders</h3>
+              <DataTable
+                columns={[
+                  { key: 'reference', label: 'REFERENCE' },
+                  { key: 'category', label: 'TYPE' },
+                  { key: 'item', label: 'ITEM' },
+                  { key: 'amount_pesewas', label: 'AMOUNT', render: row => money(row.amount_pesewas) },
+                  { key: 'status', label: 'STATUS' },
+                  { key: 'created_at', label: 'DATE', render: row => dateText(row.created_at) }
+                ]}
+                rows={orders.slice(0, 8)}
+                emptyText="No orders have been recorded."
               />
+              <button
+                style={{ ...buttonStyle, marginTop: 15 }}
+                onClick={() => setActiveSection('Orders')}
+              >
+                Open Orders
+              </button>
+            </div>
+          </section>
+        )}
+
+        {activeSection === 'Users' && (
+          <section style={panelStyle}>
+            <h2>Registered Customers</h2>
+            <p style={{ color: '#91a9c3' }}>
+              {users.length} customer accounts loaded.
+            </p>
+
+            <input
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+              placeholder="Search name, email or phone..."
+              style={{
+                width: '100%',
+                maxWidth: 420,
+                padding: 12,
+                margin: '8px 0 18px',
+                borderRadius: 8,
+                border: '1px solid #31516e',
+                background: '#071426',
+                color: '#fff'
+              }}
+            />
+
+            <DataTable
+              columns={[
+                { key: 'name', label: 'CUSTOMER' },
+                { key: 'email', label: 'EMAIL' },
+                { key: 'phone', label: 'PHONE' },
+                {
+                  key: 'emailVerified',
+                  label: 'VERIFICATION',
+                  render: row => row.emailVerified ? 'Verified' : 'Not verified'
+                },
+                {
+                  key: 'createdAt',
+                  label: 'REGISTERED',
+                  render: row => dateText(row.createdAt)
+                },
+                {
+                  key: 'action',
+                  label: 'ACTION',
+                  render: row => {
+                    const isAdmin =
+                      String(row.email || '').toLowerCase() === ADMIN_EMAIL;
+
+                    return isAdmin ? (
+                      <strong style={{ color: '#64e6ac' }}>Protected</strong>
+                    ) : (
+                      <button
+                        style={{ ...buttonStyle, background: '#a92f42' }}
+                        disabled={Boolean(deletingUserId)}
+                        onClick={() => deleteUser(row)}
+                      >
+                        {deletingUserId === row.id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    );
+                  }
+                }
+              ]}
+              rows={filteredUsers}
+              emptyText="No matching customer accounts."
+            />
+          </section>
+        )}
+
+        {activeSection === 'Orders' && (
+          <section style={panelStyle}>
+            <h2>All Orders</h2>
+            <p style={{ color: '#91a9c3' }}>
+              Data bundles, AFA registrations and results checker orders.
+            </p>
+
+            <input
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+              placeholder="Search reference, customer, network or recipient..."
+              style={{
+                width: '100%',
+                padding: 12,
+                margin: '8px 0 14px',
+                borderRadius: 8,
+                border: '1px solid #31516e',
+                background: '#071426',
+                color: '#fff'
+              }}
+            />
+
+            <div style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 8,
+              marginBottom: 17
+            }}>
+              {['all', 'pending', 'processing', 'completed', 'failed'].map(filter => (
+                <button
+                  key={filter}
+                  onClick={() => setOrderFilter(filter)}
+                  style={{
+                    ...buttonStyle,
+                    background: orderFilter === filter ? '#087eac' : '#203a55'
+                  }}
+                >
+                  {filter.toUpperCase()}
+                </button>
+              ))}
             </div>
 
-            <label htmlFor="admin-password">Password</label>
+            <DataTable
+              columns={[
+                { key: 'reference', label: 'REFERENCE' },
+                { key: 'category', label: 'TYPE' },
+                { key: 'item', label: 'ITEM' },
+                { key: 'recipient', label: 'RECIPIENT' },
+                { key: 'customer_email', label: 'CUSTOMER EMAIL' },
+                { key: 'amount_pesewas', label: 'AMOUNT', render: row => money(row.amount_pesewas) },
+                { key: 'payment_status', label: 'PAYMENT' },
+                { key: 'status', label: 'ORDER STATUS' },
+                { key: 'created_at', label: 'DATE', render: row => dateText(row.created_at) }
+              ]}
+              rows={filteredOrders}
+              emptyText="No orders match this filter."
+            />
+          </section>
+        )}
 
-            <div className="admin-input-box">
-              <span className="admin-input-icon">◆</span>
-              <input
-                id="admin-password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
+        {activeSection === 'Wallets' && (
+          <section style={panelStyle}>
+            <h2>Customer Wallets</h2>
+            <p style={{ color: '#91a9c3' }}>
+              Live customer wallet balances from the database.
+            </p>
+            <DataTable
+              columns={[
+                { key: 'name', label: 'CUSTOMER' },
+                { key: 'email', label: 'EMAIL' },
+                { key: 'balance_pesewas', label: 'BALANCE', render: row => money(row.balance_pesewas) },
+                { key: 'updated_at', label: 'LAST UPDATED', render: row => dateText(row.updated_at) }
+              ]}
+              rows={wallets}
+              emptyText="No customer wallets have been created."
+            />
+          </section>
+        )}
+
+        {activeSection === 'Deposits' && (
+          <section style={panelStyle}>
+            <h2>Wallet Deposits & Transactions</h2>
+            <p style={{ color: '#91a9c3' }}>
+              Review wallet transaction references, providers, amounts and statuses.
+            </p>
+            <DataTable
+              columns={[
+                { key: 'reference', label: 'REFERENCE' },
+                { key: 'name', label: 'CUSTOMER' },
+                { key: 'email', label: 'EMAIL' },
+                { key: 'amount_pesewas', label: 'AMOUNT', render: row => money(row.amount_pesewas) },
+                { key: 'provider', label: 'PROVIDER' },
+                { key: 'status', label: 'STATUS' },
+                { key: 'description', label: 'DESCRIPTION' },
+                { key: 'created_at', label: 'DATE', render: row => dateText(row.created_at) }
+              ]}
+              rows={deposits}
+              emptyText="No wallet deposit transactions have been recorded."
+            />
+          </section>
+        )}
+
+        {activeSection === 'Settings' && (
+          <section>
+            <div style={panelStyle}>
+              <h2>Administrator Settings</h2>
+              <p style={{ color: '#91a9c3' }}>
+                Administrator account and system connection information.
+              </p>
+
+              <div style={{
+                padding: 15,
+                borderRadius: 10,
+                background: '#071426',
+                marginBottom: 12
+              }}>
+                <strong>Administrator account</strong>
+                <p style={{ color: '#27d9ff', marginBottom: 0 }}>
+                  {ADMIN_EMAIL}
+                </p>
+              </div>
+
+              <div style={{
+                padding: 15,
+                borderRadius: 10,
+                background: '#071426',
+                marginBottom: 12
+              }}>
+                <strong>Database connection</strong>
+                <p style={{ color: '#64e6ac', marginBottom: 0 }}>
+                  Connected — live records loaded from Neon.
+                </p>
+              </div>
+
+              <div style={{
+                padding: 15,
+                borderRadius: 10,
+                background: '#071426',
+                marginBottom: 12
+              }}>
+                <strong>Payment provider</strong>
+                <p style={{ color: '#91a9c3', marginBottom: 0 }}>
+                  Paystack — existing checkout configuration preserved.
+                </p>
+              </div>
+
+              <div style={{
+                padding: 15,
+                borderRadius: 10,
+                background: '#071426',
+                marginBottom: 12
+              }}>
+                <strong>Data supplier</strong>
+                <p style={{ color: '#91a9c3', marginBottom: 0 }}>
+                  King Flexy — existing automatic delivery configuration preserved.
+                </p>
+              </div>
 
               <button
-                type="button"
-                className="admin-password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
+                style={buttonStyle}
+                onClick={loadAdminData}
+                disabled={loading}
               >
-                {showPassword ? 'HIDE' : 'SHOW'}
+                {loading ? 'Checking...' : 'Refresh System Information'}
               </button>
             </div>
 
-            {message && (
-              <div className="admin-error">
-                <span>!</span>
-                {message}
-              </div>
-            )}
+            <div style={panelStyle}>
+              <h3>Security</h3>
+              <p style={{ color: '#91a9c3' }}>
+                Only the authorised administrator email can access this control center.
+                Payment secret keys and supplier credentials are kept on the server
+                and are never displayed here.
+              </p>
+              <button
+                style={{ ...buttonStyle, background: '#a92f42' }}
+                onClick={handleLogout}
+              >
+                Sign Out of Administrator Account
+              </button>
+            </div>
+          </section>
+        )}
 
-            <button
-              type="submit"
-              className="admin-submit-button"
-              disabled={loading}
-            >
-              <span>
-                {loading ? 'VERIFYING ACCESS...' : 'SIGN IN TO ADMIN PORTAL'}
-              </span>
-
-              {loading ? (
-                <span className="admin-spinner" />
-              ) : (
-                <span className="admin-arrow">→</span>
-              )}
-            </button>
-          </form>
-
-          <div className="admin-divider">
-            <span />
-            AUTHORIZED PERSONNEL ONLY
-            <span />
-          </div>
-
-          <div className="admin-security-note">
-            <span>◇</span>
-            Your account is protected by secure authentication.
-          </div>
-        </section>
-
-        <footer className="admin-footer">
-          © {new Date().getFullYear()} AIRDATA GH
-          <span>•</span>
-          ALL RIGHTS RESERVED
+        <footer style={{
+          marginTop: 35,
+          paddingTop: 18,
+          borderTop: '1px solid #203a55',
+          color: '#66819e',
+          textAlign: 'center',
+          fontSize: 11
+        }}>
+          AIRDATA GH ADMINISTRATION
         </footer>
       </div>
     </main>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: '100vh',
-    padding: '24px',
-    background: '#071426',
-    color: '#ffffff',
-    boxSizing: 'border-box',
-  },
-  dashboard: {
-    maxWidth: '1200px',
-    margin: 'auto',
-  },
-  topbar: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: '15px',
-    marginBottom: '28px',
-  },
-  heading: {
-    fontSize: '27px',
-    margin: 0,
-    fontWeight: 900,
-  },
-  subheading: {
-    color: '#91a9c3',
-    fontSize: '14px',
-    lineHeight: 1.6,
-  },
-  logout: {
-    background: '#e74755',
-    color: '#fff',
-    border: 0,
-    borderRadius: '10px',
-    padding: '12px 20px',
-    cursor: 'pointer',
-  },
-  navigation: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '9px',
-    marginBottom: '35px',
-    borderBottom: '1px solid #203a55',
-    paddingBottom: '18px',
-  },
-  navButton: {
-    padding: '12px 17px',
-    background: '#10243b',
-    color: '#c3d5e9',
-    border: '1px solid #24496b',
-    borderRadius: '9px',
-    cursor: 'pointer',
-  },
-  activeNav: {
-    background: '#087eac',
-    color: '#ffffff',
-    borderColor: '#27d9ff',
-  },
-  sectionTitle: {
-    fontSize: '23px',
-    marginBottom: '8px',
-  },
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-    gap: '17px',
-    marginTop: '25px',
-  },
-  statCard: {
-    background: '#10243b',
-    border: '1px solid #24496b',
-    borderRadius: '16px',
-    padding: '22px',
-  },
-  statLabel: {
-    color: '#92b4d2',
-    fontSize: '11px',
-    letterSpacing: '1px',
-  },
-  statNumber: {
-    fontSize: '36px',
-    margin: '15px 0',
-    color: '#27d9ff',
-  },
-  statNote: {
-    color: '#91a9c3',
-    fontSize: '12px',
-  },
-  smallButton: {
-    border: 0,
-    background: 'transparent',
-    color: '#27d9ff',
-    cursor: 'pointer',
-    padding: 0,
-  },
-  refreshButton: {
-    background: '#087eac',
-    color: '#ffffff',
-    border: 0,
-    padding: '11px 17px',
-    borderRadius: '9px',
-    cursor: 'pointer',
-  },
-  sectionHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: '15px',
-  },
-  userSummary: {
-    padding: '15px',
-    background: '#10243b',
-    borderRadius: '10px',
-    margin: '20px 0',
-    color: '#c3d5e9',
-  },
-  tableWrapper: {
-    overflowX: 'auto',
-    background: '#10243b',
-    borderRadius: '12px',
-    border: '1px solid #24496b',
-  },
-  table: {
-    width: '100%',
-    borderCollapse: 'collapse',
-    minWidth: '1000px',
-    textAlign: 'left',
-  },
-  th: {
-    padding: '15px',
-    color: '#27d9ff',
-    borderBottom: '1px solid #24496b',
-    fontSize: '13px',
-    whiteSpace: 'nowrap',
-  },
-  td: {
-    padding: '15px',
-    borderBottom: '1px solid #203a55',
-    color: '#e2edf8',
-    fontSize: '13px',
-  },
-  status: {
-    padding: '6px 9px',
-    borderRadius: '20px',
-    fontSize: '11px',
-    whiteSpace: 'nowrap',
-  },
-  adminTag: {
-    display: 'inline-block',
-    marginLeft: '8px',
-    padding: '4px 7px',
-    borderRadius: '5px',
-    background: '#174b69',
-    color: '#73ddff',
-    fontSize: '10px',
-    fontWeight: 800,
-  },
-  protected: {
-    color: '#64e6ac',
-    fontSize: '12px',
-    fontWeight: 700,
-  },
-  deleteButton: {
-    background: '#a92f42',
-    color: '#ffffff',
-    border: '1px solid #e74755',
-    borderRadius: '7px',
-    padding: '9px 12px',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-  },
-  disabledDelete: {
-    opacity: 0.6,
-    cursor: 'not-allowed',
-  },
-  empty: {
-    padding: '25px',
-    color: '#91a9c3',
-    textAlign: 'center',
-  },
-  error: {
-    color: '#ff8585',
-    background: '#3d2029',
-    padding: '12px',
-    borderRadius: '9px',
-  },
-  success: {
-    color: '#64e6ac',
-    background: '#123f32',
-    padding: '12px',
-    borderRadius: '9px',
-  },
-  placeholder: {
-    padding: '30px',
-    background: '#10243b',
-    borderRadius: '15px',
-  },
-  footer: {
-    marginTop: '55px',
-    paddingTop: '20px',
-    borderTop: '1px solid #203a55',
-    color: '#66819e',
-    fontSize: '11px',
-    textAlign: 'center',
-    letterSpacing: '1px',
-  },
-};
