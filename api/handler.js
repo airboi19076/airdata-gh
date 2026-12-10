@@ -1,7 +1,7 @@
-
 import adminDeleteUser from './_lib/admin-delete-user.js';
 import adminUsers from './_lib/admin-users.js';
 import adminVerify from './_lib/admin-verify.js';
+import adminData from './_lib/admin-data.js';
 
 import agentShop from './_lib/agent-shop.js';
 import agentWithdrawals from './_lib/agent-withdrawals.js';
@@ -14,6 +14,7 @@ const handlers = {
   'admin/delete-user': adminDeleteUser,
   'admin/users': adminUsers,
   'admin/verify': adminVerify,
+  'admin/data': adminData,
 
   'agent/shop': agentShop,
   'agent/withdrawals': agentWithdrawals,
