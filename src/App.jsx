@@ -2434,23 +2434,34 @@ if (
       `}</style>
 
       
-{!showSplash && (
-  <>
-    <div className="christmas-snow" aria-hidden="true" />
-    <div className="christmas-tree-decoration" aria-hidden="true">
-      🎄
+<>
+  <div className="christmas-snow" aria-hidden="true" />
+  <div className="christmas-lights" aria-hidden="true" />
+
+  {!showSplash && (
+    <>
+      <div className="christmas-corner left" aria-hidden="true">
+        🎄
+      </div>
+      <div className="christmas-corner right" aria-hidden="true">
+        🎁
+      </div>
+    </>
+  )}
+
+  {showSplash && (
+    <div className="splash">
+      <div className="splash-logo">AD</div>
+      <div className="christmas-intro-art">🎅 🎄 🎁</div>
+      <h1>AIRDATA GH</h1>
+      <p className="christmas-intro-message">
+        MERRY CHRISTMAS FROM AIRDATA GH!
+      </p>
+      <p>YOUR CONNECTION. OUR PRIORITY.</p>
+      <div className="christmas-intro-art">❄️ 🎁 ⭐ 🎄</div>
     </div>
-  </>
-)}
-
-      {showSplash && (
-        <div className="splash">
-          <div className="splash-logo">AD</div>
-          <h1>AIRDATA GH</h1>
-          <p>YOUR CONNECTION. OUR PRIORITY.</p>
-        </div>
-      )}
-
+  )}
+</>
       {!showSplash && (
       
         <>
