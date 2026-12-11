@@ -2626,10 +2626,12 @@ if (
     height: 235px;
   }
 
+
   .christmas-logo-image {
-    width: 290px;
-    height: 175px;
+    width: 220px;
+    height: 220px;
   }
+
 
   .splash-logo.christmas-logo::after {
     width: 290px;
