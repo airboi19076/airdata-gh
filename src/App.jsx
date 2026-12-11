@@ -2601,14 +2601,17 @@ if (
 }
 
 /* Tagline */
+
+/* Dark-mode tagline */
 .splash .christmas-tagline {
   margin: 5px 0 0;
-  color: #173c82;
+  color: #b9d8ff;
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 2px;
   text-align: center;
 }
+
 
 @media (max-width: 520px) {
   .splash-logo.christmas-logo {
