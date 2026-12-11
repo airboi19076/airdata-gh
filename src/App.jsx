@@ -2240,14 +2240,20 @@ if (
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 9px;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
   line-height: 1;
 }
 
 .topbar .brand-logo {
   display: block;
-  width: 54px;
-  height: 54px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
 .christmas-greeting {
