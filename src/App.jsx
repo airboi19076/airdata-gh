@@ -2489,6 +2489,8 @@ if (
 }
 
 /* Soft orbit glow */
+
+/* Circular platform with a soft blue glow */
 .splash-logo.christmas-logo::before {
   content: "";
   position: absolute;
@@ -2496,13 +2498,13 @@ if (
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    transparent 52%,
-    #b9dcff55 72%,
-    transparent 74%
-  );
+  border: 2px solid #168dff;
+  background: radial-gradient(circle, #102b50 0%, #071426 75%);
+  box-shadow:
+    0 0 18px #087dff66,
+    inset 0 0 18px #087dff33;
 }
+
 
 /* Revolving blue and gold orbit */
 .splash-logo.christmas-logo::after {
