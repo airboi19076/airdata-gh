@@ -2626,7 +2626,7 @@ if (
   }
 
   .christmas-hat {
-    right: 34px;
+    right: 12px;
     top: 28px;
   }
 
