@@ -759,6 +759,22 @@ function exitGuestMode() {
           <p>YOUR CONNECTION. OUR PRIORITY.</p>
         </div>
 
+<div style={{
+  padding: '12px 10px',
+  marginBottom: 18,
+  borderRadius: 13,
+  background: 'linear-gradient(90deg, #8d1725, #17613e)',
+  color: '#fff3d1',
+  textAlign: 'center',
+  fontSize: 12,
+  fontWeight: 900
+}}>
+  🎄 CHRISTMAS SPECIAL SEASON 🎁
+  <div style={{ fontSize: 25, marginTop: 5 }}>
+    🎅 🎁 ⭐ 🎄 ❄️
+  </div>
+</div>
+
         <h2>
           {mode === 'login' ? 'Welcome back!' : 'Create your account'}
         </h2>
