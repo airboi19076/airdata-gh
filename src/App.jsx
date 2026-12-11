@@ -2522,13 +2522,16 @@ if (
 
 /* Christmas hat - 2.5 times original size */
 
+
+/* Santa hat fitted to the top-right edge of the logo circle */
+
 .christmas-hat {
   position: absolute;
   z-index: 5;
-  top: 10px;
-  right: 18px;
-  width: 130px;
-  height: 108px;
+  top: 18px;
+  left: calc(50% + 25px);
+  width: 90px;
+  height: 76px;
   font-size: 0;
   transform: rotate(17deg);
   transform-origin: center;
@@ -2537,10 +2540,10 @@ if (
 .christmas-hat::before {
   content: "";
   position: absolute;
-  left: 20px;
+  left: 14px;
   top: 3px;
-  width: 98px;
-  height: 88px;
+  width: 68px;
+  height: 62px;
   background: linear-gradient(145deg, #ff6262, #c90020);
   clip-path: polygon(0 100%, 22% 48%, 60% 8%, 100% 0, 82% 100%);
   filter: drop-shadow(0 3px 3px #0004);
@@ -2549,14 +2552,15 @@ if (
 .christmas-hat::after {
   content: "";
   position: absolute;
-  left: 13px;
-  top: 70px;
-  width: 113px;
-  height: 25px;
+  left: 8px;
+  top: 50px;
+  width: 78px;
+  height: 18px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 83px -70px 0 -5px #fff;
+  box-shadow: 56px -47px 0 -5px #fff;
 }
+
 
 
   from {
