@@ -2260,20 +2260,92 @@ if (
   font-weight: 900;
 }
 
+
 .christmas-snow {
   position: fixed;
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  opacity: .55;
+  overflow: hidden;
+  opacity: .85;
   background-image:
-    radial-gradient(3px 3px at 20px 30px, white 98%, transparent),
-    radial-gradient(2px 2px at 90px 80px, white 98%, transparent),
-    radial-gradient(3px 3px at 150px 40px, white 98%, transparent),
-    radial-gradient(2px 2px at 210px 120px, white 98%, transparent);
-  background-size: 260px 180px;
-  animation: christmasSnowFall 12s linear infinite;
+    radial-gradient(4px 4px at 5% 10%, white 98%, transparent),
+    radial-gradient(3px 3px at 15% 35%, white 98%, transparent),
+    radial-gradient(5px 5px at 25% 70%, white 98%, transparent),
+    radial-gradient(3px 3px at 35% 20%, white 98%, transparent),
+    radial-gradient(4px 4px at 45% 55%, white 98%, transparent),
+    radial-gradient(3px 3px at 55% 85%, white 98%, transparent),
+    radial-gradient(5px 5px at 65% 15%, white 98%, transparent),
+    radial-gradient(3px 3px at 75% 45%, white 98%, transparent),
+    radial-gradient(4px 4px at 85% 75%, white 98%, transparent),
+    radial-gradient(3px 3px at 95% 25%, white 98%, transparent);
+  background-size: 100% 240px;
+  animation: christmasSnowFall 5s linear infinite;
 }
+
+.christmas-snow::before,
+.christmas-snow::after {
+  content: "❄";
+  position: absolute;
+  top: -15%;
+  left: 2%;
+  width: 1px;
+  height: 1px;
+  color: #fff;
+  font-size: 22px;
+  text-shadow:
+    8vw 12vh #fff,
+    16vw 35vh #fff,
+    24vw 65vh #fff,
+    32vw 20vh #fff,
+    40vw 80vh #fff,
+    48vw 42vh #fff,
+    56vw 15vh #fff,
+    64vw 60vh #fff,
+    72vw 30vh #fff,
+    80vw 75vh #fff,
+    88vw 10vh #fff,
+    96vw 50vh #fff,
+    12vw 90vh #fff,
+    28vw 48vh #fff,
+    44vw 8vh #fff,
+    60vw 92vh #fff,
+    76vw 55vh #fff,
+    92vw 85vh #fff;
+  animation: christmasFlakesFall 8s linear infinite;
+}
+
+.christmas-snow::after {
+  left: 4%;
+  font-size: 15px;
+  opacity: .8;
+  text-shadow:
+    5vw 25vh #fff,
+    18vw 5vh #fff,
+    30vw 55vh #fff,
+    42vw 15vh #fff,
+    54vw 75vh #fff,
+    66vw 35vh #fff,
+    78vw 90vh #fff,
+    90vw 45vh #fff,
+    14vw 65vh #fff,
+    36vw 85vh #fff,
+    58vw 20vh #fff,
+    82vw 12vh #fff;
+  animation-duration: 12s;
+  animation-delay: -4s;
+}
+
+@keyframes christmasSnowFall {
+  from { background-position: 0 -240px; }
+  to { background-position: 0 240px; }
+}
+
+@keyframes christmasFlakesFall {
+  from { transform: translate3d(0, -10vh, 0); }
+  to { transform: translate3d(3vw, 110vh, 0); }
+}
+
 
 @keyframes christmasSnowFall {
   from { background-position: 0 -180px; }
