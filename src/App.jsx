@@ -2521,11 +2521,12 @@ if (
 /* Fitted Santa hat */
 
 /* Christmas hat - 2.5 times original size */
+
 .christmas-hat {
   position: absolute;
   z-index: 5;
-  top: 31px;
-  right: 48px;
+  top: 10px;
+  right: 18px;
   width: 130px;
   height: 108px;
   font-size: 0;
@@ -2556,6 +2557,7 @@ if (
   background: #fff;
   box-shadow: 83px -70px 0 -5px #fff;
 }
+
 
   from {
     transform: rotate(-23deg) rotateX(62deg);
