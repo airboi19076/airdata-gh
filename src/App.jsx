@@ -2423,6 +2423,7 @@ if (
 
 /* AIRDATA GH - CLEAN CHRISTMAS ORBIT INTRO */
 
+
 .splash {
   position: fixed;
   inset: 0;
@@ -2438,10 +2439,12 @@ if (
   padding: 20px;
   overflow: hidden;
   text-align: center;
+  color-scheme: dark;
   background:
-    radial-gradient(circle at 50% 42%, #e0f0ff 0%, transparent 42%),
-    linear-gradient(160deg, #f9fcff, #edf5ff 65%, #fff);
+    radial-gradient(circle at 50% 42%, #102b50 0%, transparent 48%),
+    linear-gradient(160deg, #030914, #071426 65%, #020711);
 }
+
 
 /* Central logo and orbit stage */
 .splash-logo.christmas-logo {
