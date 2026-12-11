@@ -2237,16 +2237,17 @@ if (
 }
 
 .topbar .brand {
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
-.topbar .brand::after {
-  content: "🎅";
-  position: absolute;
-  top: -27px;
-  right: -19px;
-  font-size: 27px;
-  transform: rotate(16deg);
+.topbar .brand-logo {
+  display: block;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
 }
 
 .christmas-greeting {
