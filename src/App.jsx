@@ -2763,7 +2763,7 @@ if (
 
           <div className="brand">
   <img
-    src="/compressed-0-b4-c95-b8-c62-b-495-d-b767-8318-b2-bcd-35b.jpg"
+    src="/compressed-0-b4-c95-b8-c62-b-495-d-b767-8318-b2-bcd-35-b.jpg"
     alt="AirData GH Logo"
     className="brand-logo"
   />
