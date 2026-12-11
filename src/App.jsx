@@ -2578,27 +2578,31 @@ if (
 }
 
 /* Brand name */
+
+/* Dark-mode brand name */
 .splash h1 {
   margin: 0;
-  color: #123b91;
+  color: #ffffff;
   font-size: 32px;
   font-weight: 900;
   letter-spacing: 3px;
   text-align: center;
 }
 
-/* Christmas greeting */
+/* Dark-mode Christmas greeting */
 .splash .christmas-intro-message {
   margin: 8px 0;
   padding: 11px 17px;
   border: 2px solid #d8a52d;
   border-radius: 35px;
-  color: #292014;
-  background: #fffefa;
+  color: #ffffff;
+  background: #101e32;
   font-size: 13px;
   font-weight: 850;
   text-align: center;
+  box-shadow: 0 0 18px #d8a52d22;
 }
+
 
 /* Tagline */
 
