@@ -2600,7 +2600,13 @@ if (
 
   {showSplash && (
     <div className="splash">
-      <div className="splash-logo">AD</div>
+      <div className="splash-logo christmas-logo">
+  <img
+    src="/compressed-0-b4-c95-b8-c62-b-495-d-b767-8318-b2-bcd-35-b.jpg"
+    alt="Official AirData GH Logo"
+    className="christmas-logo-image"
+  />
+</div>
       <div className="christmas-intro-art">🎅 🎄 🎁</div>
       <h1>AIRDATA GH</h1>
       <p className="christmas-intro-message">
