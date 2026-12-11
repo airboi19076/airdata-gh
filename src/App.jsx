@@ -2447,10 +2447,12 @@ if (
 
 
 /* Central logo and orbit stage */
+
+/* Circular AirData logo platform */
 .splash-logo.christmas-logo {
   position: relative;
   isolation: isolate;
-  width: min(90vw, 340px);
+  width: 260px;
   height: 255px;
   display: flex;
   align-items: center;
@@ -2459,34 +2461,26 @@ if (
   padding: 0;
   overflow: visible;
   border: none;
-  border-radius: 0;
+  border-radius: 50%;
   background: transparent;
   box-shadow: none;
 }
 
-/* Original AD logo - cropped to emblem area */
+/* AirData logo fitted into the circular platform */
 .christmas-logo-image {
   position: relative;
   z-index: 2;
   display: block;
-  width: 300px;
-  max-width: 84vw;
-  height: 180px;
+  width: 220px;
+  height: 220px;
   object-fit: cover;
   object-position: center top;
-  -webkit-mask-image: radial-gradient(
-    ellipse 56% 49% at 50% 49%,
-    #000 62%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 56% 49% at 50% 49%,
-    #000 62%,
-    transparent 100%
-  );
+  border-radius: 50%;
+  clip-path: circle(49% at 50% 50%);
   filter: drop-shadow(0 5px 13px #087dff55);
   animation: airdataLogoEntrance 1.2s ease-out both;
 }
+
 
 /* Soft orbit glow */
 
