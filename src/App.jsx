@@ -3315,11 +3315,6 @@ if (
       return (
         <>
           
-<section className="christmas-hero">
-  <div className="christmas-art">🎅 🎄 🎁 ⭐</div>
-  <h2>Christmas Is Here!</h2>
-  <p>Celebrate the season with AirData GH. Stay connected and share the joy! ❄️</p>
-</section>
 
           <section className="home-welcome">
             <div className="home-date">
