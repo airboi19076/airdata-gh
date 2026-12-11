@@ -2229,9 +2229,10 @@ if (
         }
 
 
-/* AIRDATA GH CHRISTMAS THEME */
+
+/* AIRDATA GH — FULL CHRISTMAS EXPERIENCE */
 .topbar {
-  border-top: 3px solid #d8ad45;
+  border-top: 4px solid #e6bd58;
   background: linear-gradient(110deg, #06172e, #0b3151 58%, #123d36);
 }
 
@@ -2240,37 +2241,38 @@ if (
 }
 
 .topbar .brand::after {
-  content: "🎅🏽";
+  content: "🎅";
   position: absolute;
-  top: -21px;
-  right: -13px;
-  font-size: 19px;
-  transform: rotate(17deg);
+  top: -27px;
+  right: -19px;
+  font-size: 27px;
+  transform: rotate(16deg);
 }
 
 .christmas-greeting {
   position: relative;
   z-index: 9;
-  padding: 9px;
+  padding: 13px 8px;
   color: #fff8df;
   background: linear-gradient(90deg, #8d1725, #17613e, #8d1725);
   text-align: center;
-  font-size: 11px;
-  font-weight: 850;
+  font-size: 13px;
+  font-weight: 900;
 }
 
 .christmas-snow {
   position: fixed;
   inset: 0;
-  z-index: 8;
+  z-index: 100;
   pointer-events: none;
-  opacity: .38;
+  opacity: .55;
   background-image:
-    radial-gradient(2px 2px at 20px 30px, white 98%, transparent),
+    radial-gradient(3px 3px at 20px 30px, white 98%, transparent),
     radial-gradient(2px 2px at 90px 80px, white 98%, transparent),
-    radial-gradient(2px 2px at 150px 40px, white 98%, transparent);
+    radial-gradient(3px 3px at 150px 40px, white 98%, transparent),
+    radial-gradient(2px 2px at 210px 120px, white 98%, transparent);
   background-size: 260px 180px;
-  animation: christmasSnowFall 18s linear infinite;
+  animation: christmasSnowFall 12s linear infinite;
 }
 
 @keyframes christmasSnowFall {
@@ -2278,21 +2280,150 @@ if (
   to { background-position: 0 180px; }
 }
 
-.christmas-tree-decoration {
+.christmas-corner {
   position: fixed;
-  right: 9px;
-  bottom: 92px;
-  z-index: 7;
+  z-index: 99;
   pointer-events: none;
-  font-size: 29px;
+  font-size: 30px;
+  filter: drop-shadow(0 3px 5px #0004);
+}
+
+.christmas-corner.left {
+  left: 8px;
+  bottom: 95px;
+}
+
+.christmas-corner.right {
+  right: 8px;
+  bottom: 95px;
+}
+
+.christmas-lights {
+  position: fixed;
+  z-index: 98;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #e53b43 0 9px,
+    #e9c34c 9px 18px,
+    #32a56b 18px 27px,
+    transparent 27px 36px
+  );
+  box-shadow: 0 2px 12px #e5bd4b88;
+}
+
+.christmas-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 25px 15px;
+  margin: 0 0 18px;
+  border: 1px solid #d8b75b88;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #781c2b, #0c563c);
+  color: white;
+  text-align: center;
+  box-shadow: 0 12px 30px #102c2440;
+}
+
+.christmas-hero .christmas-art {
+  font-size: 36px;
+  line-height: 1.5;
+}
+
+.christmas-hero h2 {
+  margin: 8px 0;
+  color: #ffe7a0;
+  font-size: 22px;
+  font-weight: 950;
+}
+
+.christmas-hero p {
+  margin: 0;
+  color: #fff5dc;
+  font-size: 13px;
+}
+
+.splash {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 30px 20px;
+  background:
+    radial-gradient(circle at 50% 35%, #1d754d, transparent 45%),
+    linear-gradient(145deg, #06172e, #092f35, #701b2b);
+  color: white;
+  text-align: center;
+}
+
+.splash::before {
+  content: "🎄        🎁        🎄";
+  position: absolute;
+  top: 12%;
+  left: 0;
+  right: 0;
+  font-size: 34px;
+  animation: christmasGlow 2s ease-in-out infinite alternate;
+}
+
+.splash::after {
+  content: "🎁     ❄️     🎅     ❄️     🎁";
+  position: absolute;
+  bottom: 12%;
+  left: 0;
+  right: 0;
+  font-size: 30px;
+}
+
+.splash-logo {
+  position: relative;
+  border: 2px solid #f1cf70 !important;
+  box-shadow: 0 0 35px #eac45c77 !important;
+}
+
+.splash h1 {
+  color: #ffe7a0;
+  font-size: 30px;
+  font-weight: 950;
+}
+
+.splash .christmas-intro-art {
+  font-size: 48px;
+  margin: 8px 0;
+}
+
+.splash .christmas-intro-message {
+  color: #fff0c8;
+  font-size: 16px;
+  font-weight: 850;
+}
+
+@keyframes christmasGlow {
+  from { opacity: .65; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1.04); }
 }
 
 @media (max-width: 520px) {
-  .christmas-greeting {
-    font-size: 9px;
-    padding: 8px 5px;
+  .christmas-greeting { font-size: 11px; }
+  .christmas-hero { padding: 21px 12px; }
+  .christmas-hero h2 { font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow,
+  .splash::before {
+    animation: none !important;
   }
 }
+
 
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after {
