@@ -2419,175 +2419,221 @@ if (
   font-size: 13px;
 }
 
+
+/* AIRDATA GH - PREMIUM CHRISTMAS INTRO */
+
 .splash {
-  position: relative;
-  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 13px;
-  padding: 30px 20px;
-  background:
-    radial-gradient(circle at 50% 35%, #1d754d, transparent 45%),
-    linear-gradient(145deg, #06172e, #092f35, #701b2b);
-  color: white;
+  gap: 16px;
+  padding: 30px 18px;
+  overflow: hidden;
   text-align: center;
+  color: #102b62;
+  background:
+    radial-gradient(circle at 50% 35%, #d8edff 0%, transparent 43%),
+    linear-gradient(160deg, #f8fbff 0%, #eaf4ff 55%, #ffffff 100%);
 }
 
-.splash::before {
-  content: "🎄        🎁        🎄";
-  position: absolute;
-  top: 12%;
-  left: 0;
-  right: 0;
-  font-size: 34px;
-  animation: christmasGlow 2s ease-in-out infinite alternate;
-}
-
-.splash::after {
-  content: "🎁     ❄️     🎅     ❄️     🎁";
-  position: absolute;
-  bottom: 12%;
-  left: 0;
-  right: 0;
-  font-size: 30px;
-}
-
-
-/* PREMIUM AIRDATA GH CHRISTMAS INTRO */
-
-.splash-logo.christmas-logo {
+/* Main orbit stage */
+.christmas-logo {
   position: relative;
-  display: block;
-  width: min(82vw, 320px);
-  height: 185px;
-  margin: 0 auto 12px;
-  overflow: hidden !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  animation: airdataLogoEntrance 1.25s cubic-bezier(.2,.8,.2,1) both;
+  width: min(88vw, 350px);
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  margin-bottom: 2px;
 }
 
-/* Show only the original AD orbit emblem */
-.christmas-logo-image {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: none;
-  object-fit: contain;
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 0 12px #087dff88);
-  animation: airdataLogoGlow 3s ease-in-out infinite alternate;
-}
-
-/* Santa hat fitted over the AD emblem */
-.splash-logo.christmas-logo::before {
+/* Soft circular background rings */
+.christmas-logo::before {
   content: "";
+  position: absolute;
+  width: 245px;
+  height: 245px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 20%, #d9ebff 68%, #b8d7ff 100%);
+  box-shadow:
+    0 0 0 18px #d9eaff,
+    0 0 0 34px #edf5ff,
+    0 0 38px #73b9ff66;
+  z-index: -2;
+}
+
+/* Revolving blue and gold orbit */
+.christmas-logo::after {
+  content: "";
+  position: absolute;
+  width: 315px;
+  height: 155px;
+  border: 5px solid transparent;
+  border-top-color: #00aaff;
+  border-bottom-color: #e9a900;
+  border-radius: 50%;
+  transform: rotate(-22deg);
+  box-shadow:
+    0 0 9px #00aaff88,
+    inset 0 0 8px #e9b52b55;
+  animation: airdataOrbit 5s linear infinite;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Original AirData logo */
+.christmas-logo-image {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: min(76vw, 285px);
+  height: 175px;
+  object-fit: contain;
+
+  /* Fade the rectangular JPG edges into the background */
+  -webkit-mask-image: radial-gradient(
+    ellipse 49% 49% at 50% 50%,
+    #000 58%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 49% 49% at 50% 50%,
+    #000 58%,
+    transparent 100%
+  );
+
+  filter: drop-shadow(0 5px 15px #087dff55);
+  animation: airdataLogoEntrance 1.2s ease-out both;
+}
+
+/* Santa hat */
+.christmas-hat {
   position: absolute;
   z-index: 5;
-  top: 3px;
-  right: 17%;
-  width: 49px;
-  height: 43px;
-  background: linear-gradient(145deg, #ff5555, #c90020);
-  clip-path: polygon(5% 100%, 24% 48%, 58% 8%, 88% 0, 76% 100%);
-  transform: rotate(13deg);
-  filter: drop-shadow(0 3px 4px #0009);
-}
-
-/* White fur brim and pom-pom */
-.splash-logo.christmas-logo::after {
-  content: "";
-  position: absolute;
-  z-index: 6;
   top: 35px;
-  right: 16%;
-  width: 47px;
-  height: 9px;
-  border-radius: 50%;
-  background: #fff;
-  transform: rotate(13deg);
-  box-shadow: 18px -29px 0 -1px #fff,
-              18px -29px 7px 1px #ffffff99;
+  right: 32px;
+  font-size: 48px;
+  transform: rotate(20deg);
+  filter: drop-shadow(0 4px 5px #0003);
 }
 
-@keyframes airdataLogoEntrance {
-  0% {
-    opacity: 0;
-    transform: translateY(28px) scale(.78);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(-4px) scale(1.035);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes airdataLogoGlow {
+/* Orbit rotation */
+@keyframes airdataOrbit {
   from {
-    filter: drop-shadow(0 0 10px #087dff66);
+    transform: rotate(-22deg);
   }
   to {
-    filter: drop-shadow(0 0 25px #00cfffcc);
+    transform: rotate(338deg);
   }
 }
 
-/* Intro typography */
+/* Logo entrance */
+@keyframes airdataLogoEntrance {
+  from {
+    opacity: 0;
+    transform: scale(.78);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Brand name */
 .splash h1 {
-  margin: 5px 0 9px;
-  color: #ffffff;
-  font-size: 29px;
-  font-weight: 900;
+  margin: 0;
+  color: #123b91;
+  font-size: 34px;
+  font-weight: 950;
   letter-spacing: 3px;
   text-align: center;
-  text-shadow: 0 0 18px #008cff66;
-  animation: airdataLogoEntrance 1s ease-out .25s both;
 }
 
+/* Christmas greeting */
 .splash .christmas-intro-message {
-  margin: 5px 0 12px;
-  color: #ffd978;
+  margin: 7px 0;
+  padding: 12px 18px;
+  border: 2px solid #d8a52d;
+  border-radius: 35px;
+  color: #292014;
+  background: #fffefa;
   font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
+  font-weight: 850;
+  letter-spacing: .5px;
   text-align: center;
-  animation: airdataLogoEntrance 1s ease-out .4s both;
+  box-shadow: 0 4px 14px #d8a52d22;
 }
 
+/* Tagline */
 .splash .christmas-tagline {
-  margin: 0;
-  color: #dcecff;
-  font-size: 11px;
-  font-weight: 600;
+  margin: 5px 0 0;
+  color: #173c82;
+  font-size: 13px;
+  font-weight: 650;
   letter-spacing: 2px;
   text-align: center;
 }
 
-/* Keep the emblem correctly sized on phones */
 @media (max-width: 520px) {
-  .splash-logo.christmas-logo {
-    width: min(84vw, 290px);
-    height: 168px;
+  .splash {
+    gap: 13px;
+    padding: 22px 14px;
+  }
+
+  .christmas-logo {
+    width: 90vw;
+    height: 285px;
+  }
+
+  .christmas-logo-image {
+    width: 78vw;
+    height: 165px;
+  }
+
+  .christmas-logo::after {
+    width: 290px;
+    height: 140px;
+  }
+
+  .christmas-logo::before {
+    width: 220px;
+    height: 220px;
+  }
+
+  .christmas-hat {
+    right: 25px;
+    top: 32px;
+    font-size: 42px;
   }
 
   .splash h1 {
-    font-size: 25px;
+    font-size: 29px;
   }
 
   .splash .christmas-intro-message {
     font-size: 12px;
   }
+
+  .splash .christmas-tagline {
+    font-size: 11px;
+  }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-logo::after,
+  .christmas-logo-image {
+    animation: none !important;
+  }
+}
+
 
 @keyframes christmasGlow {
   from { opacity: .65; transform: scale(.96); }
@@ -2635,12 +2681,14 @@ if (
   {showSplash && (
     <div className="splash">
     
+
 <div className="splash-logo christmas-logo">
   <img
     src="/compressed-0-b4-c95-b8-c62-b-495-d-b767-8318-b2-bcd-35-b.jpg"
-    alt="AirData GH AD emblem"
+    alt="Official AirData GH Logo"
     className="christmas-logo-image"
   />
+  <span className="christmas-hat" aria-hidden="true">🎅</span>
 </div>
 
 <h1>AIRDATA GH</h1>
@@ -2652,6 +2700,7 @@ if (
 <p className="christmas-tagline">
   YOUR CONNECTION. OUR PRIORITY.
 </p>
+
 
     </div>
   )}
