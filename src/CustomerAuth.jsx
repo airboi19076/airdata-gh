@@ -676,6 +676,80 @@ function exitGuestMode() {
           font-size: 12px;
           line-height: 1.6;
         }
+        
+/* CHRISTMAS LOGIN AND SIGNUP DESIGN */
+.customer-auth-page {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 10%, #17613e, transparent 42%),
+    linear-gradient(145deg, #06172e, #0b4937 55%, #781c2b) !important;
+}
+
+.customer-auth-page::before {
+  content: "🎄      🎅      🎄";
+  display: block;
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 34px;
+  animation: authChristmasGlow 2s ease-in-out infinite alternate;
+}
+
+.customer-auth-page::after {
+  content: "🎁   ❄️   ⭐   ❄️   🎁";
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 27px;
+  pointer-events: none;
+}
+
+.customer-auth-card {
+  position: relative;
+  z-index: 2;
+  border: 1px solid #e6c46b88 !important;
+  background: linear-gradient(145deg, #102d35f5, #10243bf5) !important;
+  box-shadow: 0 20px 65px #0008, 0 0 25px #d8b45b22 !important;
+}
+
+.customer-auth-card::before {
+  content: "🎅  🎄  🎁  ❄️";
+  display: block;
+  margin: -12px 0 15px;
+  text-align: center;
+  font-size: 25px;
+}
+
+.customer-auth-logo {
+  position: relative;
+  border-color: #e9c65f !important;
+  background: linear-gradient(135deg, #a51e32, #17613e) !important;
+  box-shadow: 0 0 25px #eac45c66 !important;
+}
+
+.customer-auth-brand h1 span {
+  color: #f1cf70 !important;
+}
+
+.customer-auth-brand p {
+  color: #ffe7a0 !important;
+}
+
+.customer-auth-submit {
+  background: linear-gradient(105deg, #a51e32, #17613e) !important;
+  border: 1px solid #e9c65f !important;
+}
+
+@keyframes authChristmasGlow {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+
       `}</style>
 
       <section className="customer-auth-card">
