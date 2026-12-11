@@ -2637,10 +2637,12 @@ if (
   }
 
   
-  .christmas-hat {
-    right: 18px;
-    top: 10px;
-  }
+  
+.christmas-hat {
+  left: calc(50% + 25px);
+  right: auto;
+  top: 18px;
+}
 
 
   .splash h1 {
