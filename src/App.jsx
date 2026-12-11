@@ -2520,24 +2520,27 @@ if (
 }
 
 /* Fitted Santa hat */
+
+/* Christmas hat - 2.5 times original size */
 .christmas-hat {
   position: absolute;
   z-index: 5;
   top: 31px;
   right: 48px;
-  width: 52px;
-  height: 43px;
+  width: 130px;
+  height: 108px;
   font-size: 0;
   transform: rotate(17deg);
+  transform-origin: center;
 }
 
 .christmas-hat::before {
   content: "";
   position: absolute;
-  left: 8px;
-  top: 1px;
-  width: 39px;
-  height: 35px;
+  left: 20px;
+  top: 3px;
+  width: 98px;
+  height: 88px;
   background: linear-gradient(145deg, #ff6262, #c90020);
   clip-path: polygon(0 100%, 22% 48%, 60% 8%, 100% 0, 82% 100%);
   filter: drop-shadow(0 3px 3px #0004);
@@ -2546,17 +2549,15 @@ if (
 .christmas-hat::after {
   content: "";
   position: absolute;
-  left: 5px;
-  top: 28px;
-  width: 45px;
-  height: 10px;
+  left: 13px;
+  top: 70px;
+  width: 113px;
+  height: 25px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 33px -28px 0 -2px #fff;
+  box-shadow: 83px -70px 0 -5px #fff;
 }
 
-/* Animations */
-@keyframes airdataOrbit {
   from {
     transform: rotate(-23deg) rotateX(62deg);
   }
