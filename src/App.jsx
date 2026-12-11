@@ -2455,10 +2455,87 @@ if (
   font-size: 30px;
 }
 
-.splash-logo {
+/* AIRDATA GH CHRISTMAS LOGO */
+.splash-logo.christmas-logo {
   position: relative;
-  border: 2px solid #f1cf70 !important;
-  box-shadow: 0 0 35px #eac45c77 !important;
+  display: block;
+  width: min(78vw, 290px);
+  height: auto;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  animation: airdataLogoEntrance 1.4s ease-out both;
+}
+
+.christmas-logo-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px #00aaff99);
+  animation: airdataLogoGlow 2.5s ease-in-out infinite alternate;
+}
+
+/* Red Santa hat */
+.splash-logo.christmas-logo::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  width: 76px;
+  height: 62px;
+  top: -39px;
+  left: 52%;
+  background: linear-gradient(145deg, #ff5960, #c90020);
+  clip-path: polygon(0 100%, 18% 48%, 48% 12%, 78% 0, 100% 100%);
+  transform: rotate(12deg);
+  filter: drop-shadow(0 4px 5px #0008);
+}
+
+/* White hat brim and pom-pom */
+.splash-logo.christmas-logo::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  width: 76px;
+  height: 13px;
+  top: 13px;
+  left: 51%;
+  border-radius: 50%;
+  background: #fff;
+  transform: rotate(12deg);
+  box-shadow: 30px -43px 0 -1px #fff,
+              30px -43px 9px 1px #ffffffaa;
+}
+
+@keyframes airdataLogoEntrance {
+  0% {
+    opacity: 0;
+    transform: scale(.5) translateY(35px) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.07) translateY(-5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes airdataLogoGlow {
+  from {
+    filter: drop-shadow(0 0 12px #087dff77);
+  }
+  to {
+    filter: drop-shadow(0 0 28px #00cfffcc);
+  }
+}
+
+.splash h1,
+.splash .christmas-intro-message {
+  animation: airdataLogoEntrance 1s ease-out .4s both;
 }
 
 .splash h1 {
