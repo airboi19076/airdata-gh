@@ -2682,13 +2682,27 @@ if (
     <div className="splash">
     
 
+
 <div className="splash-logo christmas-logo">
   <img
     src="/compressed-0-b4-c95-b8-c62-b-495-d-b767-8318-b2-bcd-35-b.jpg"
-    alt="Official AirData GH Logo"
+    alt="Official AirData GH AD Emblem"
     className="christmas-logo-image"
   />
-  <span className="christmas-hat" aria-hidden="true">🎅</span>
+
+  <span className="christmas-hat" aria-hidden="true"></span>
+</div>
+
+<h1>AIRDATA GH</h1>
+
+<p className="christmas-intro-message">
+  MERRY CHRISTMAS FROM AIRDATA GH
+</p>
+
+<p className="christmas-tagline">
+  YOUR CONNECTION. OUR PRIORITY.
+</p>
+
 </div>
 
 <h1>AIRDATA GH</h1>
