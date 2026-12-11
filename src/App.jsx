@@ -2754,7 +2754,13 @@ if (
               ☰
             </button>
 
-            <div className="brand">AIRDATA <span>GH</span></div>
+            <div className="brand">
+  <img
+    src="/compressed-0-b4-c95-b8-c62-b-495-d-b767-8318-b2-bcd-35b.jpg"
+    alt="AirData GH Logo"
+    className="brand-logo"
+  />
+</div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <button
@@ -2792,9 +2798,6 @@ if (
             </div>
           </header>
           
-<div className="christmas-greeting" role="note">
-  🎄 SEASON’S GREETINGS — Merry Christmas from AirData GH! 🎁
-</div>
 
 
           {showNotifications && (
