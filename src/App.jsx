@@ -2634,10 +2634,12 @@ if (
     height: 140px;
   }
 
+  
   .christmas-hat {
-    right: 12px;
-    top: 28px;
+    right: 18px;
+    top: 10px;
   }
+
 
   .splash h1 {
     font-size: 29px;
