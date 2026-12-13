@@ -3495,6 +3495,49 @@ if (
           </section>
 
           <section className="home-section">
+            <h2>Buy Affordable Data Bundles Online in Ghana</h2>
+            <p>
+              AirData GH makes it easy to buy affordable internet data
+              bundles online in Ghana. Choose your preferred network,
+              enter your phone number and complete your secure payment.
+            </p>
+
+            <h3>MTN Data Bundles in Ghana</h3>
+            <p>
+              Get affordable MTN data bundles on AirData GH.
+              Our MTN 1GB bundle costs just GH₵4.95.
+              Choose from different bundle sizes to suit your
+              internet needs.
+            </p>
+
+            <h3>AirtelTigo and Telecel Data Bundles</h3>
+            <p>
+              Buy AirtelTigo iShare, AirtelTigo BigTime and
+              Telecel data bundles online. Select your network
+              and preferred data volume to get started.
+            </p>
+
+            <h3>How to Buy Data on AirData GH</h3>
+            <p>
+              Select a network, choose a data bundle, enter and
+              verify the recipient's phone number, then pay securely.
+              Your order can be tracked through your AirData GH account.
+            </p>
+
+            <h3>Frequently Asked Questions</h3>
+
+            <p><strong>How much is 1GB MTN data on AirData GH?</strong></p>
+            <p>MTN 1GB data costs GH₵4.95.</p>
+
+            <p><strong>Can I buy data online in Ghana?</strong></p>
+            <p>Yes. AirData GH allows customers to purchase supported data bundles online.</p>
+
+            <p><strong>Which networks are supported?</strong></p>
+            <p>MTN, AirtelTigo and Telecel bundles are available.</p>
+          </section>
+
+          
+          <section className="home-section">
             <h2>Need assistance?</h2>
             <p>Our support team is available to help with your orders.</p>
             <button
