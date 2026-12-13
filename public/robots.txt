@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://airdata-gh.vercel.app/sitemap.xml
