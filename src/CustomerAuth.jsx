@@ -521,14 +521,14 @@ function exitGuestMode() {
         lineHeight: 1.8,
         textAlign: 'center'
       }}>
-        <h2 style={{
+        <h1 style={{
           fontSize: 'clamp(23px, 5vw, 34px)',
           lineHeight: 1.3,
           marginBottom: '12px',
           color: '#f1cf70'
         }}>
           Buy Affordable Data Bundles Online in Ghana
-        </h2>
+        </h1>
 
         <p>
           Welcome to AirData GH, your convenient online destination
