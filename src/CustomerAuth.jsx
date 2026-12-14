@@ -502,8 +502,82 @@ function exitGuestMode() {
   }
   
   
-  return (
-    <main className="customer-auth-page">
+ return (
+    <main
+      className="customer-auth-page"
+      style={{
+        flexDirection: 'column',
+        gap: '24px',
+        alignItems: 'center'
+      }}
+    >
+      <section style={{
+        width: 'min(900px, 100%)',
+        padding: '25px 22px',
+        borderRadius: '20px',
+        background: '#10243bf2',
+        border: '1px solid #e6c46b66',
+        color: '#ffffff',
+        lineHeight: 1.8,
+        textAlign: 'center'
+      }}>
+        <h2 style={{
+          fontSize: 'clamp(23px, 5vw, 34px)',
+          lineHeight: 1.3,
+          marginBottom: '12px',
+          color: '#f1cf70'
+        }}>
+          Buy Affordable Data Bundles Online in Ghana
+        </h2>
+
+        <p>
+          Welcome to AirData GH, your convenient online destination
+          for affordable mobile data bundles in Ghana. Buy MTN,
+          Telecel and AirtelTigo data bundles online with a simple
+          ordering process and secure payment.
+        </p>
+
+        <h3 style={{ color: '#f1cf70', marginTop: '18px' }}>
+          Affordable MTN, Telecel and AirtelTigo Data
+        </h3>
+
+        <p>
+          Get MTN data bundles, AirtelTigo data bundles and Telecel
+          data bundles at competitive prices. MTN 1GB is available
+          for just GH₵4.95.
+        </p>
+
+        <h3 style={{ color: '#f1cf70', marginTop: '18px' }}>
+          How to Buy Data on AirData GH
+        </h3>
+
+        <p>
+          Choose your mobile network, select your preferred data
+          bundle, enter the recipient's phone number and complete
+          your payment securely. Your order will be processed
+          automatically, with delivery depending on network and
+          supplier conditions.
+        </p>
+
+        <h3 style={{ color: '#f1cf70', marginTop: '18px' }}>
+          Why Choose AirData GH?
+        </h3>
+
+        <p>
+          AirData GH provides a convenient way to purchase affordable
+          data bundles in Ghana. Our platform supports online orders
+          around the clock, with customer support available when
+          you need assistance.
+        </p>
+
+        <p style={{
+          marginTop: '16px',
+          fontSize: '13px',
+          color: '#ffe7a0'
+        }}>
+          AirData GH — Your Connection. Our Priority.
+        </p>
+      </section>
       <style>{`
         .customer-auth-page {
           min-height: 100vh;
