@@ -829,7 +829,7 @@ function exitGuestMode() {
       <section className="customer-auth-card">
         <div className="customer-auth-brand">
           <div className="customer-auth-logo">AD</div>
-          <h1>AIRDATA <span>GH</span></h1>
+          <div className="customer-auth-brand-title">AIRDATA <span>GH</span></div>
           <p>YOUR CONNECTION. OUR PRIORITY.</p>
         </div>
 
