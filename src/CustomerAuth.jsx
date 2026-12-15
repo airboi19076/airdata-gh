@@ -503,15 +503,7 @@ function exitGuestMode() {
   
   
  return (
-    <main
-      className="customer-auth-page"
-      style={{
-        flexDirection: 'column',
-        gap: '24px',
-        alignItems: 'center'
-      }}
-    >
-     
+        <main className="customer-auth-page">
       <style>{`
         .customer-auth-page {
           min-height: 100vh;
