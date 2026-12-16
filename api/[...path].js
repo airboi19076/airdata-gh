@@ -21,7 +21,8 @@ const handlers = {
 
   'kingflexy/packages': kingflexyPackages,
   'kingflexy/purchase': kingflexyPurchase,
-  'kingflexy/status': kingflexyStatus
+  'kingflexy/status': kingflexyStatus,
+    'customer-wallet': customerWallet,
 };
 
 export default function handler(req, res) {
