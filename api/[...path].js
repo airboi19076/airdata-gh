@@ -9,7 +9,6 @@ import agentWithdrawals from './_lib/agent-withdrawals.js';
 import kingflexyPackages from './_lib/kingflexy-packages.js';
 import kingflexyPurchase from './_lib/kingflexy-purchase.js';
 import kingflexyStatus from './_lib/kingflexy-status.js';
-import customerWallet from './_lib/customer-wallet.js';
 
 const handlers = {
   'admin/delete-user': adminDeleteUser,
@@ -22,7 +21,6 @@ const handlers = {
   'kingflexy/packages': kingflexyPackages,
   'kingflexy/purchase': kingflexyPurchase,
   'kingflexy/status': kingflexyStatus,
-    'customer-wallet': customerWallet,
 };
 
 export default function handler(req, res) {
