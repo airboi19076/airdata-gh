@@ -360,6 +360,89 @@ export default async function handler(req, res) {
       });
     }
 
+    
+    // Handle verified AirData GH wallet deposits.
+    const deposits = await sql`
+      SELECT id, user_id, amount_pesewas, status
+      FROM public.wallet_transactions
+      WHERE reference = ${reference}
+        AND provider = 'paystack'
+        AND transaction_type = 'deposit'
+      LIMIT 1
+    `;
+
+    if (deposits.length) {
+      const deposit = deposits[0];
+
+      if (Number(deposit.amount_pesewas) !== amountPesewas) {
+        return res.status(400).json({
+          received: false,
+          error: 'Wallet deposit amount does not match.'
+        });
+      }
+
+      if (deposit.status === 'success') {
+        return res.status(200).json({
+          received: true,
+          wallet_deposit: true,
+          already_processed: true
+        });
+      }
+
+      if (deposit.status !== 'pending') {
+        return res.status(200).json({
+          received: true,
+          wallet_deposit: true,
+          ignored: true
+        });
+      }
+
+      await sql`
+        INSERT INTO public.wallets (user_id, balance_pesewas)
+        VALUES (${deposit.user_id}::uuid, 0)
+        ON CONFLICT (user_id) DO NOTHING
+      `;
+
+      const credited = await sql`
+        WITH pending AS (
+          SELECT id, user_id, amount_pesewas
+          FROM public.wallet_transactions
+          WHERE reference = ${reference}
+            AND status = 'pending'
+            AND transaction_type = 'deposit'
+            AND provider = 'paystack'
+          FOR UPDATE
+        ),
+        balance_update AS (
+          UPDATE public.wallets AS w
+          SET balance_pesewas =
+                w.balance_pesewas + pending.amount_pesewas,
+              updated_at = now()
+          FROM pending
+          WHERE w.user_id = pending.user_id
+          RETURNING w.user_id
+        )
+        UPDATE public.wallet_transactions AS wt
+        SET status = 'success',
+            provider_reference = ${reference},
+            updated_at = now()
+        FROM pending, balance_update
+        WHERE wt.id = pending.id
+          AND wt.status = 'pending'
+        RETURNING wt.user_id
+      `;
+
+      if (!credited.length) {
+        throw new Error('Wallet deposit could not be credited.');
+      }
+
+      return res.status(200).json({
+        received: true,
+        wallet_deposit: true,
+        credited: true
+      });
+    }
+
     const orders = await sql`
       SELECT
         reference,
