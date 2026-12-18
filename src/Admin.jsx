@@ -316,6 +316,42 @@ export default function Admin() {
     }
   };
 
+    const deleteOrder = async order => {
+    if (!order?.reference || !order?.category) {
+      setPageError('Order reference or category is missing.');
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Permanently delete order ${order.reference}? This removes the order record only. It will NOT refund the customer or reverse an already delivered bundle. This cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingOrderReference(order.reference);
+    setPageError('');
+    setSuccessMessage('');
+
+    try {
+      await adminRequest('/api/admin/delete-order', {
+        method: 'POST',
+        body: JSON.stringify({
+          reference: order.reference,
+          category: order.category
+        })
+      });
+
+      await loadAdminData();
+
+      setSuccessMessage(
+        `Order ${order.reference} deleted successfully.`
+      );
+    } catch (error) {
+      setPageError(error.message || 'Could not delete order.');
+    } finally {
+      setDeletingOrderReference('');
+    }
+  };
   const menuItems = [
     'Dashboard',
     'Users',
