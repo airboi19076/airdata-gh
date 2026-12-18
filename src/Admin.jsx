@@ -799,7 +799,7 @@ const [deletingOrderReference, setDeletingOrderReference] = useState('');
                 { key: 'amount_pesewas', label: 'AMOUNT', render: row => money(row.amount_pesewas) },
                 { key: 'payment_status', label: 'PAYMENT' },
                 { key: 'status', label: 'ORDER STATUS' },
-                { key: 'created_at', label: 'DATE', render: row => dateText(row.created_at) }
+                { key: 'created_at', label: 'DATE', render: row => dateText(row.created_at) },
                 {
   key: 'action',
   label: 'ACTION',
