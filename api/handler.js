@@ -1,4 +1,6 @@
+
 import adminDeleteUser from './_lib/admin-delete-user.js';
+import adminDeleteOrder from './_lib/admin-delete-order.js';
 import adminUsers from './_lib/admin-users.js';
 import adminVerify from './_lib/admin-verify.js';
 import adminData from './_lib/admin-data.js';
@@ -12,6 +14,7 @@ import kingflexyStatus from './_lib/kingflexy-status.js';
 
 const handlers = {
   'admin/delete-user': adminDeleteUser,
+  'admin/delete-order': adminDeleteOrder,
   'admin/users': adminUsers,
   'admin/verify': adminVerify,
   'admin/data': adminData,
