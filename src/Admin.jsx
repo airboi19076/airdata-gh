@@ -172,7 +172,8 @@ export default function Admin() {
   const [search, setSearch] = useState('');
   const [orderFilter, setOrderFilter] = useState('all');
   const [deletingUserId, setDeletingUserId] = useState('');
-
+const [deletingOrderReference, setDeletingOrderReference] = useState('');
+  
   const refreshInFlight = useRef(false);
 
   const loadAdminData = useCallback(async ({ silent = false } = {}) => {
