@@ -173,10 +173,18 @@ export default function Admin() {
   const [orderFilter, setOrderFilter] = useState('all');
   const [deletingUserId, setDeletingUserId] = useState('');
 
-  const loadAdminData = useCallback(async () => {
-    setLoading(true);
-    setPageError('');
-    setSuccessMessage('');
+  const refreshInFlight = useRef(false);
+
+  const loadAdminData = useCallback(async ({ silent = false } = {}) => {
+    if (refreshInFlight.current) return;
+
+    refreshInFlight.current = true;
+
+    if (!silent) {
+      setLoading(true);
+      setPageError('');
+      setSuccessMessage('');
+    }
 
     try {
       const [userData, adminData] = await Promise.all([
@@ -192,7 +200,11 @@ export default function Admin() {
     } catch (error) {
       setPageError(error.message || 'Could not load administrator data.');
     } finally {
-      setLoading(false);
+      refreshInFlight.current = false;
+
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -200,6 +212,15 @@ export default function Admin() {
     if (loggedIn) loadAdminData();
   }, [loggedIn, loadAdminData]);
 
+  useEffect(() => {
+    if (!loggedIn) return undefined;
+
+    const refreshInterval = window.setInterval(() => {
+      loadAdminData({ silent: true });
+    }, 15000);
+
+    return () => window.clearInterval(refreshInterval);
+  }, [loggedIn, loadAdminData]);
   const handleLogin = async event => {
     event.preventDefault();
     setLoginLoading(true);
