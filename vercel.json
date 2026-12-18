@@ -1,8 +1,13 @@
+
 {
   "rewrites": [
     {
       "source": "/api/admin/delete-user",
       "destination": "/api/handler?path=admin/delete-user"
+    },
+    {
+      "source": "/api/admin/delete-order",
+      "destination": "/api/handler?path=admin/delete-order"
     },
     {
       "source": "/api/admin/users",
