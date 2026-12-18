@@ -763,6 +763,21 @@ export default function Admin() {
                 { key: 'payment_status', label: 'PAYMENT' },
                 { key: 'status', label: 'ORDER STATUS' },
                 { key: 'created_at', label: 'DATE', render: row => dateText(row.created_at) }
+                {
+  key: 'action',
+  label: 'ACTION',
+  render: row => (
+    <button
+      style={{ ...buttonStyle, background: '#a92f42' }}
+      disabled={Boolean(deletingOrderReference)}
+      onClick={() => deleteOrder(row)}
+    >
+      {deletingOrderReference === row.reference
+        ? 'Deleting...'
+        : 'Delete'}
+    </button>
+  )
+}
               ]}
               rows={filteredOrders}
               emptyText="No orders match this filter."
