@@ -1,10 +1,125 @@
+
 import { getDatabase } from './wallet.js';
 import { requireAdmin } from './admin.js';
+import { creditAgentCommission } from './agent-commission.js';
+
+const ACTIVE_STATUSES = [
+  'pending',
+  'queued',
+  'blacklisted',
+  'processing',
+  'submitting',
+  'awaiting_confirmation'
+];
+
+const ALLOWED_STATUSES = [
+  'pending',
+  'queued',
+  'blacklisted',
+  'processing',
+  'completed',
+  'failed',
+  'refunded'
+];
+
+// Check existing paid orders with King Flexy.
+// This function ONLY checks order status. It never purchases data again.
+async function syncGuestOrderStatuses(sql) {
+  const supplierKey = String(
+    process.env.KINGFLEXY_API_KEY || ''
+  ).replace(/\s+/g, '');
+
+  const mode = String(
+    process.env.PAYSTACK_MODE || 'live'
+  ).trim().toLowerCase();
+
+  if (!supplierKey || mode !== 'live') return;
+
+  const activeOrders = await sql`
+    SELECT reference
+    FROM public.guest_data_orders
+    WHERE payment_status = 'paid'
+      AND (
+        LOWER(COALESCE(status, '')) IN (
+          'pending',
+          'queued',
+          'blacklisted',
+          'processing',
+          'submitting',
+          'awaiting_confirmation'
+        )
+        OR LOWER(COALESCE(supplier_status, '')) IN (
+          'pending',
+          'queued',
+          'blacklisted',
+          'processing',
+          'submitting',
+          'awaiting_confirmation'
+        )
+        OR status IS DISTINCT FROM supplier_status
+      )
+    ORDER BY updated_at ASC
+    LIMIT 10
+  `;
+
+  await Promise.all(activeOrders.map(async order => {
+    try {
+      const response = await fetch(
+        `https://api.kingflexygh.com/api/v2/orders/${encodeURIComponent(order.reference)}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: supplierKey,
+            Accept: 'application/json'
+          }
+        }
+      );
+
+      if (!response.ok) return;
+
+      const result = await response.json();
+
+      if (result?.success !== true || !result?.data) return;
+
+      const data = result.data;
+      const status = String(data.status || '').toLowerCase();
+
+      if (!ALLOWED_STATUSES.includes(status)) return;
+
+      await sql`
+        UPDATE public.guest_data_orders
+        SET status = ${status},
+            supplier_status = ${status},
+            supplier_order_id = COALESCE(
+              ${data.order_id ? String(data.order_id) : null},
+              supplier_order_id
+            ),
+            supplier_response = ${JSON.stringify(data)}::jsonb,
+            updated_at = now()
+        WHERE reference = ${order.reference}
+          AND payment_status = 'paid'
+      `;
+
+      if (status === 'completed') {
+        await creditAgentCommission(sql, order.reference);
+      }
+
+    } catch (error) {
+      console.error(
+        'Admin supplier status sync failed:',
+        order.reference,
+        error?.message || error
+      );
+    }
+  }));
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
-    return res.status(405).json({ error: 'Method not allowed.' });
+    return res.status(405).json({
+      error: 'Method not allowed.'
+    });
   }
 
   const admin = await requireAdmin(req, res);
@@ -12,6 +127,9 @@ export default async function handler(req, res) {
 
   try {
     const sql = await getDatabase();
+
+    // Update supplier statuses before returning admin records.
+    await syncGuestOrderStatuses(sql);
 
     const [orders, wallets, deposits, counts] = await Promise.all([
       sql`
@@ -23,7 +141,7 @@ export default async function handler(req, res) {
           customer_email,
           retail_price_pesewas::bigint AS amount_pesewas,
           payment_status,
-          status,
+          COALESCE(NULLIF(supplier_status, ''), status) AS status,
           created_at
         FROM public.guest_data_orders
 
@@ -37,7 +155,7 @@ export default async function handler(req, res) {
           u.email AS customer_email,
           d.retail_price_pesewas::bigint AS amount_pesewas,
           'not tracked'::text AS payment_status,
-          d.status,
+          COALESCE(NULLIF(d.supplier_status, ''), d.status) AS status,
           d.created_at
         FROM public.data_orders d
         LEFT JOIN neon_auth."user" u ON u.id = d.user_id
