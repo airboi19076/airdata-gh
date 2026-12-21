@@ -187,7 +187,19 @@ export default async function handler(req, res) {
           status,
           created_at
         FROM public.results_checker_orders
+        UNION ALL
 
+        SELECT
+          reference,
+          'Airtime'::text AS category,
+          network || ' Airtime GH₵' || airtime_amount::text AS item,
+          beneficiary_phone AS recipient,
+          customer_email,
+          retail_price_pesewas::bigint AS amount_pesewas,
+          payment_status,
+          COALESCE(NULLIF(supplier_status, ''), status) AS status,
+          created_at
+        FROM public.airtime_orders
         ORDER BY created_at DESC
         LIMIT 500
       `,
