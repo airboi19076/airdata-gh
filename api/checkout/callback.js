@@ -360,6 +360,179 @@ export default async function handler(req, res) {
       });
     }
 
+    // AIRTIME PURCHASE: handle this separately from data bundle orders.
+    const airtimeOrders = await sql`
+      SELECT *
+      FROM public.airtime_orders
+      WHERE reference = ${reference}
+        AND payment_provider = 'paystack'
+      LIMIT 1
+    `;
+
+    if (airtimeOrders.length) {
+      const airtime = airtimeOrders[0];
+
+      if (Number(airtime.retail_price_pesewas) !== amountPesewas) {
+        return res.status(400).json({
+          received: false,
+          error: 'Airtime payment amount does not match.'
+        });
+      }
+
+      if (airtime.payment_status === 'paid') {
+        return res.status(200).json({
+          received: true,
+          already_processed: true,
+          delivery: airtime.status
+        });
+      }
+
+      const claimedAirtime = await sql`
+        UPDATE public.airtime_orders
+        SET payment_status = 'paid',
+            payment_provider_reference = ${reference},
+            payment_response = ${JSON.stringify(transaction)}::jsonb,
+            status = 'submitting',
+            updated_at = now()
+        WHERE reference = ${reference}
+          AND payment_status = 'pending'
+          AND status = 'awaiting_payment'
+          AND retail_price_pesewas = ${amountPesewas}
+        RETURNING *
+      `;
+
+      if (!claimedAirtime.length) {
+        return res.status(200).json({
+          received: true,
+          already_processed: true
+        });
+      }
+
+      if (SITE_MODE === 'test') {
+        await sql`
+          UPDATE public.airtime_orders
+          SET status = 'test_payment_received',
+              supplier_status = 'test_mode_no_delivery',
+              updated_at = now()
+          WHERE reference = ${reference}
+        `;
+
+        return res.status(200).json({
+          received: true,
+          test_payment: true
+        });
+      }
+
+      const commissionKey = String(
+        process.env.KINGFLEXY_COMMISSION_API_KEY || ''
+      ).trim();
+
+      if (!commissionKey.startsWith('kf_cs_live_')) {
+        await sql`
+          UPDATE public.airtime_orders
+          SET status = 'awaiting_supplier_configuration',
+              supplier_status = 'awaiting_confirmation',
+              updated_at = now()
+          WHERE reference = ${reference}
+        `;
+
+        return res.status(200).json({
+          received: true,
+          delivery: 'awaiting_supplier_configuration'
+        });
+      }
+
+      let supplierResponse;
+
+      try {
+        supplierResponse = await fetch(
+          'https://api.kingflexygh.com/api/v2/airtime/purchase',
+          {
+            method: 'POST',
+            headers: {
+              Authorization: commissionKey,
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify({
+              network: airtime.network,
+              beneficiary_phone: airtime.beneficiary_phone,
+              amount: Number(airtime.airtime_amount),
+              reference
+            })
+          }
+        );
+      } catch (error) {
+        console.error('King Flexy airtime request error:', error);
+        await sql`
+          UPDATE public.airtime_orders
+          SET status = 'processing',
+              supplier_status = 'awaiting_confirmation',
+              updated_at = now()
+          WHERE reference = ${reference}
+        `;
+
+        return res.status(200).json({
+          received: true,
+          delivery: 'awaiting_confirmation'
+        });
+      }
+
+      let supplierResult = {};
+      try {
+        supplierResult = await supplierResponse.json();
+      } catch {}
+
+      if (!supplierResponse.ok || supplierResult?.success !== true) {
+        await sql`
+          UPDATE public.airtime_orders
+          SET status = 'processing',
+              supplier_status = 'awaiting_confirmation',
+              supplier_response = ${JSON.stringify(supplierResult)}::jsonb,
+              updated_at = now()
+          WHERE reference = ${reference}
+        `;
+
+        return res.status(200).json({
+          received: true,
+          delivery: 'supplier_confirmation_pending'
+        });
+      }
+
+      const supplierStatus = String(
+        supplierResult.data?.status || 'processing'
+      ).toLowerCase();
+
+      const allowedAirtimeStatuses = [
+        'pending', 'queued', 'processing',
+        'completed', 'failed', 'refunded'
+      ];
+
+      const safeAirtimeStatus = allowedAirtimeStatuses.includes(supplierStatus)
+        ? supplierStatus
+        : 'processing';
+
+      await sql`
+        UPDATE public.airtime_orders
+        SET status = ${safeAirtimeStatus},
+            supplier_status = ${safeAirtimeStatus},
+            supplier_order_id = ${
+              supplierResult.data?.order_id
+                ? String(supplierResult.data.order_id)
+                : null
+            },
+            supplier_response = ${JSON.stringify(supplierResult)}::jsonb,
+            updated_at = now()
+        WHERE reference = ${reference}
+          AND payment_status = 'paid'
+      `;
+
+      return res.status(200).json({
+        received: true,
+        delivery: safeAirtimeStatus
+      });
+    }
+
     
 
     const orders = await sql`
