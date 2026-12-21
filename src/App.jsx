@@ -42,6 +42,7 @@ const checkerServices = [
 const navigation = [
   { page: 'dashboard', icon: '⌂', label: 'Home' },
   { page: 'buy-data', icon: '▤', label: 'Buy Data' },
+ { page: 'buy-airtime', icon: '☎', label: 'Buy Airtime' },
   { page: 'digital-services', icon: '✦', label: 'Services' },
   { page: 'settings', icon: '⚙', label: 'Settings' }
 ];
@@ -72,6 +73,13 @@ const [notificationsSeen, setNotificationsSeen] = useState(false);
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [phone, setPhone] = useState('');
 const [checkoutEmail, setCheckoutEmail] = useState('');
+  const [airtimeNetwork, setAirtimeNetwork] = useState('MTN');
+const [airtimePhone, setAirtimePhone] = useState('');
+const [airtimeAmount, setAirtimeAmount] = useState('10');
+const [airtimeEmail, setAirtimeEmail] = useState('');
+const [airtimeLoading, setAirtimeLoading] = useState(false);
+const [airtimeMessage, setAirtimeMessage] = useState('');
+const [airtimeReference, setAirtimeReference] = useState('');
   const [numberVerification, setNumberVerification] = useState('idle');
 const [verifiedRecipient, setVerifiedRecipient] = useState('');
 const [verifiedNetwork, setVerifiedNetwork] = useState('');
@@ -664,6 +672,60 @@ async function verifyRecipientNumber(
   }
 }
   
+async function buyAirtimeNow() {
+  if (airtimeLoading) return;
+
+  if (!/^0\d{9}$/.test(airtimePhone)) {
+    setAirtimeMessage('Enter a valid 10-digit Ghana phone number.');
+    return;
+  }
+
+  const amount = Number(airtimeAmount);
+  if (!Number.isInteger(amount) || amount < 1 || amount > 500) {
+    setAirtimeMessage('Enter an amount between GH₵1 and GH₵500.');
+    return;
+  }
+
+  setAirtimeLoading(true);
+  setAirtimeMessage('Preparing secure payment...');
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+
+    if (customerUser) {
+      headers.Authorization = `Bearer ${await getCustomerAccessToken()}`;
+    }
+
+    const response = await fetch('/api/checkout/airtime-initialize', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        network: airtimeNetwork,
+        phone: airtimePhone,
+        amount,
+        email: customerUser?.email || airtimeEmail
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Could not start airtime payment.');
+    }
+
+    if (!result.payment_url) {
+      throw new Error('Paystack did not return a payment link.');
+    }
+
+    setAirtimeReference(result.reference);
+    window.location.href = result.payment_url;
+  } catch (error) {
+    setAirtimeMessage(error.message || 'Airtime checkout failed.');
+  } finally {
+    setAirtimeLoading(false);
+  }
+}
+
   async function orderNow() {
     if (loading) return;
 
@@ -3550,6 +3612,82 @@ if (
         </>
       );
     })()}
+  </div>
+)}
+
+          
+{page === 'buy-airtime' && (
+  <div className="content">
+    <section className="panel">
+      <h2>Buy Airtime</h2>
+      <p className="muted">
+        Purchase MTN, Telecel or AirtelTigo airtime securely.
+      </p>
+
+      <label>Select Network</label>
+      <div className="network-grid">
+        {['MTN', 'Telecel', 'AirtelTigo'].map(item => (
+          <button
+            type="button"
+            key={item}
+            className={`network-button ${airtimeNetwork === item ? 'active' : ''}`}
+            onClick={() => setAirtimeNetwork(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <label>Recipient Phone Number</label>
+      <input
+        type="tel"
+        inputMode="numeric"
+        maxLength={10}
+        placeholder="0241234567"
+        value={airtimePhone}
+        onChange={e => setAirtimePhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+      />
+
+      <label>Airtime Amount (GH₵)</label>
+      <input
+        type="number"
+        min="1"
+        max="500"
+        step="1"
+        value={airtimeAmount}
+        onChange={e => setAirtimeAmount(e.target.value)}
+      />
+
+      {!customerUser && (
+        <>
+          <label>Email Address</label>
+          <input
+            type="email"
+            placeholder="Enter your email"
+            value={airtimeEmail}
+            onChange={e => setAirtimeEmail(e.target.value)}
+          />
+        </>
+      )}
+
+      <p className="muted">
+        Airtime amount: GH₵{Number(airtimeAmount || 0).toFixed(2)}
+      </p>
+
+      <button
+        className="primary"
+        disabled={airtimeLoading}
+        onClick={buyAirtimeNow}
+      >
+        {airtimeLoading ? 'Please wait...' : 'Pay and Buy Airtime'}
+      </button>
+
+      {airtimeMessage && (
+        <div className="status" role="status">
+          {airtimeMessage}
+        </div>
+      )}
+    </section>
   </div>
 )}
 
