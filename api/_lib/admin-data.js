@@ -241,10 +241,11 @@ export default async function handler(req, res) {
         SELECT
           (SELECT COUNT(*) FROM neon_auth."user") AS users,
           (
-            (SELECT COUNT(*) FROM public.guest_data_orders) +
+                       (SELECT COUNT(*) FROM public.guest_data_orders) +
             (SELECT COUNT(*) FROM public.data_orders) +
             (SELECT COUNT(*) FROM public.afa_registration_orders) +
-            (SELECT COUNT(*) FROM public.results_checker_orders)
+            (SELECT COUNT(*) FROM public.results_checker_orders) +
+            (SELECT COUNT(*) FROM public.airtime_orders)
           ) AS orders,
           (SELECT COUNT(*) FROM public.wallets) AS wallets,
           (SELECT COUNT(*) FROM public.wallet_transactions) AS deposits,
