@@ -2957,10 +2957,15 @@ if (
         ▦ &nbsp; Dashboard
       </button>
 
-      <p className="air-sidebar-label">BUY SERVICES</p>
-      <button onClick={() => { navigate('buy-data'); setIsMenuOpen(false); }}>
-        ◉ &nbsp; Buy Data Bundles
-      </button>
+    <p className="air-sidebar-label">BUY SERVICES</p>
+
+<button onClick={() => { navigate('buy-data'); setIsMenuOpen(false); }}>
+  ◉ &nbsp; Buy Data Bundles
+</button>
+
+<button onClick={() => { navigate('buy-airtime'); setIsMenuOpen(false); }}>
+  ☎ &nbsp; Buy Airtime
+</button>
 
       <button onClick={() => {
         setDigitalService('afa');
