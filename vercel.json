@@ -1,4 +1,3 @@
-
 {
   "rewrites": [
     {
@@ -40,6 +39,14 @@
     {
       "source": "/api/kingflexy/status",
       "destination": "/api/handler?path=kingflexy/status"
+    },
+    {
+      "source": "/api/checkout/airtime-initialize",
+      "destination": "/api/handler?path=checkout/airtime-initialize"
+    },
+    {
+      "source": "/api/checkout/airtime-status",
+      "destination": "/api/handler?path=checkout/airtime-status"
     },
     {
       "source": "/admin",
