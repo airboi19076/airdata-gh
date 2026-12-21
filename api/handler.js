@@ -1,4 +1,3 @@
-
 import adminDeleteUser from './_lib/admin-delete-user.js';
 import adminDeleteOrder from './_lib/admin-delete-order.js';
 import adminUsers from './_lib/admin-users.js';
@@ -12,6 +11,9 @@ import kingflexyPackages from './_lib/kingflexy-packages.js';
 import kingflexyPurchase from './_lib/kingflexy-purchase.js';
 import kingflexyStatus from './_lib/kingflexy-status.js';
 
+import airtimeInitialize from './_lib/airtime-initialize.js';
+import airtimeStatus from './_lib/airtime-status.js';
+
 const handlers = {
   'admin/delete-user': adminDeleteUser,
   'admin/delete-order': adminDeleteOrder,
@@ -24,7 +26,10 @@ const handlers = {
 
   'kingflexy/packages': kingflexyPackages,
   'kingflexy/purchase': kingflexyPurchase,
-  'kingflexy/status': kingflexyStatus
+  'kingflexy/status': kingflexyStatus,
+
+  'checkout/airtime-initialize': airtimeInitialize,
+  'checkout/airtime-status': airtimeStatus
 };
 
 export default function handler(req, res) {
