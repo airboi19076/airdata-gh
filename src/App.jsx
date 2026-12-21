@@ -376,12 +376,11 @@ const visibleNavigation = customerUser
   ? [
       navigation[0],
       navigation[1],
+      navigation[2],
       { page: 'orders', icon: '▣', label: 'Orders' },
-      { page: 'agent-shop', icon: '💼', label: 'Agent Shop' },
-      navigation[3]
+      { page: 'agent-shop', icon: '💼', label: 'Agent Shop' }
     ]
   : navigation;
-
 const customerFirstName =
   String(customerUser?.name || '').trim().split(/\s+/)[0] || 'there';
 
