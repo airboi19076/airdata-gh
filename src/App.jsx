@@ -701,7 +701,7 @@ async function buyAirtimeNow() {
       headers,
       body: JSON.stringify({
         network: airtimeNetwork,
-        phone: airtimePhone,
+        beneficiary_phone: airtimePhone,
         amount,
         email: customerUser?.email || airtimeEmail
       })
