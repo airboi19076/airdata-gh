@@ -3359,6 +3359,379 @@ if (
         font-size: 10px;
       }
 
+/* AIRDATA GH CHRISTMAS DASHBOARD */
+
+.topbar {
+  background: #fff !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid #e6edf5;
+  box-shadow: 0 4px 18px rgba(14,42,78,.07);
+}
+
+.topbar .brand {
+  color: #102b50 !important;
+}
+
+.topbar .brand > span > span {
+  color: #087cff !important;
+}
+
+.dashboard {
+  max-width: 1120px;
+}
+
+.christmas-home-hero {
+  position: relative;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  padding: 28px;
+  margin-bottom: 18px;
+  border-radius: 24px;
+  color: white;
+  background:
+    radial-gradient(circle at 85% 15%, #ffd65b55, transparent 30%),
+    linear-gradient(115deg, #063c25, #08713b 60%, #124b2d);
+  box-shadow: 0 18px 38px #054a2738;
+}
+
+.christmas-hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.christmas-kicker {
+  color: #ffe6a1;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.christmas-script {
+  margin: 10px 0;
+  color: #ffd65b;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: clamp(35px, 6vw, 58px);
+}
+
+.christmas-welcome-title {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.christmas-home-hero h1 {
+  margin: 9px 0;
+  color: white;
+  font-size: clamp(21px, 4vw, 30px);
+  font-weight: 900;
+}
+
+.christmas-home-hero p {
+  color: #effff4;
+  font-size: 13px;
+}
+
+.christmas-home-hero .home-user-tag {
+  background: #fff1bd;
+  color: #87510b;
+}
+
+.christmas-date {
+  margin-top: 15px;
+  color: #d4f3df;
+  font-size: 11px;
+}
+
+.christmas-tree-art {
+  position: relative;
+  flex: 0 0 190px;
+  height: 210px;
+}
+
+.tree-star {
+  position: absolute;
+  top: 0;
+  left: 78px;
+  color: #ffe27b;
+  font-size: 35px;
+}
+
+.tree-shape {
+  position: absolute;
+  left: 28px;
+  width: 0;
+  height: 0;
+  border-left: 68px solid transparent;
+  border-right: 68px solid transparent;
+}
+
+.tree-one {
+  top: 35px;
+  border-bottom: 75px solid #0b8c48;
+}
+
+.tree-two {
+  top: 75px;
+  border-left-width: 82px;
+  border-right-width: 82px;
+  border-bottom: 85px solid #08753c;
+}
+
+.tree-three {
+  top: 120px;
+  left: 13px;
+  border-left-width: 97px;
+  border-right-width: 97px;
+  border-bottom: 82px solid #075e32;
+}
+
+.tree-trunk {
+  position: absolute;
+  top: 185px;
+  left: 105px;
+  width: 24px;
+  height: 23px;
+  background: #80502c;
+}
+
+.tree-baubles {
+  position: absolute;
+  top: 60px;
+  left: 50px;
+  color: #ffcf4d;
+  font-size: 17px;
+  line-height: 2.4;
+  text-align: center;
+}
+
+.tree-gifts {
+  position: absolute;
+  bottom: 0;
+  left: 39px;
+  font-size: 30px;
+}
+
+.christmas-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.christmas-action {
+  min-height: 100px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 9px 20px #143c6e25;
+}
+
+.christmas-action:active {
+  transform: scale(.97);
+}
+
+.action-data {
+  background: linear-gradient(145deg,#168bff,#064cc5);
+}
+
+.action-airtime {
+  background: linear-gradient(145deg,#22c65a,#078337);
+}
+
+.action-orders {
+  background: linear-gradient(145deg,#ffb51b,#ed7b00);
+}
+
+.action-support {
+  background: linear-gradient(145deg,#bd45f3,#7020bd);
+}
+
+.action-symbol {
+  font-size: 24px;
+}
+
+.christmas-action strong {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.action-arrow {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  font-size: 22px;
+}
+
+.christmas-network-strip {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  margin: 20px 0;
+  padding: 12px 8px;
+  border: 1px solid #e1eaf6;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 7px 20px #18417810;
+}
+
+.christmas-network-strip button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 5px;
+  border: 0;
+  border-right: 1px solid #e3ebf5;
+  background: transparent;
+  color: #132e55;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.christmas-network-strip button:last-child {
+  border-right: 0;
+}
+
+.network-mtn-mark {
+  padding: 7px;
+  border-radius: 50%;
+  background: #ffdf00;
+  color: #111;
+}
+
+.network-telecel-mark {
+  padding: 5px 10px;
+  border-radius: 50%;
+  background: #e31d2b;
+  color: white;
+}
+
+.network-at-mark {
+  color: #ed1c24;
+  font-size: 22px;
+}
+
+.christmas-popular {
+  margin: 25px 0;
+}
+
+.christmas-popular-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.christmas-popular-heading h2 {
+  color: #102e61;
+  font-size: 21px;
+}
+
+.christmas-popular-heading button {
+  border: 0;
+  background: transparent;
+  color: #087cff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.christmas-bundle-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+
+.christmas-bundle-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 17px 12px;
+  border: 1px solid #e0e9f6;
+  border-radius: 19px;
+  background: linear-gradient(150deg,#fff,#f2f7ff);
+  box-shadow: 0 8px 20px #18417812;
+}
+
+.christmas-bundle-card strong {
+  color: #102f63;
+  font-size: 32px;
+  font-weight: 950;
+}
+
+.christmas-bundle-card span {
+  color: #657995;
+  font-size: 11px;
+  text-align: center;
+}
+
+.christmas-bundle-card b {
+  width: 100%;
+  padding: 9px;
+  border-radius: 12px;
+  background: #ffcf16;
+  color: #132b4e;
+  text-align: center;
+}
+
+.christmas-bundle-card button {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 13px;
+  background: #073d91;
+  color: white;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+@media(max-width:620px) {
+  .christmas-home-hero {
+    min-height: 220px;
+    padding: 22px 15px;
+  }
+
+  .christmas-tree-art {
+    flex-basis: 110px;
+    transform: scale(.7);
+    transform-origin: center right;
+    margin-left: -15px;
+  }
+
+  .christmas-quick-actions {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .christmas-network-strip button {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .christmas-bundle-grid {
+    gap: 8px;
+  }
+
+  .christmas-bundle-card {
+    padding: 13px 7px;
+  }
+
+  .christmas-bundle-card strong {
+    font-size: 25px;
+  }
+}
+
     `}</style>
 
     {(() => {
