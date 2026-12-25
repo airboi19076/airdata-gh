@@ -3387,53 +3387,141 @@ if (
           maximumFractionDigits: 2
         })}`;
 
-      const firstName =
-        String(customerUser?.name || customerUser?.email || 'there')
-          .split(/[\s@]/)[0];
+      
+const firstName =
+  String(customerUser?.name || customerUser?.email || 'Guest')
+    .split(/[\s@]/)[0];
 
-      return (
-        <>
-          
+return (
+  <>
+    <section className="home-welcome christmas-home-hero">
+      <div className="christmas-hero-copy">
+        <div className="christmas-kicker">AIRDATA GH • SEASON'S GREETINGS</div>
+        <div className="christmas-script">Merry Christmas!</div>
+        <div className="christmas-welcome-title">Welcome to AirData GH</div>
 
-          <section className="home-welcome">
-            <div className="home-date">
-              {new Date().toLocaleDateString('en-GH', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric'
-              }).toUpperCase()}
-            </div>
+        <h1>
+          {new Date().getHours() < 12
+            ? 'Good morning'
+            : new Date().getHours() < 17
+              ? 'Good afternoon'
+              : 'Good evening'}, {firstName} 👋
+        </h1>
 
-            <div className="home-greeting-row">
-              <div className="home-avatar">
-                {customerUser
-                  ? firstName.charAt(0).toUpperCase()
-                  : 'A'}
-              </div>
+        <p>
+          <span className="home-user-tag">
+            {customerUser ? 'CUSTOMER' : 'GUEST'}
+          </span>
+          Your data, your way — easy bundles, anytime.
+        </p>
 
-              <div className="home-greeting">
-                <h1>
-                  Welcome {customerUser ? 'back, ' : 'to AirData GH, '}
-                  {firstName} 👋
-                </h1>
+        <div className="christmas-date">
+          {new Date().toLocaleDateString('en-GH', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+          })}
+        </div>
+      </div>
 
-                <p>
-                  <span className="home-user-tag">
-                    {customerUser ? 'CUSTOMER' : 'GUEST'}
-                  </span>
-                  Your data connection starts here.
-                </p>
-              </div>
-            </div>
+      <div className="christmas-tree-art" aria-hidden="true">
+        <span className="tree-star">★</span>
+        <span className="tree-shape tree-one"></span>
+        <span className="tree-shape tree-two"></span>
+        <span className="tree-shape tree-three"></span>
+        <span className="tree-trunk"></span>
+        <span className="tree-baubles">● ✦ ●<br />✦ ● ✦<br />● ✦ ●</span>
+        <span className="tree-gifts">🎁 🎁</span>
+      </div>
+    </section>
 
-            <button
-              className="home-buy-button"
-              onClick={() => navigate('buy-data')}
-            >
-              ◉ &nbsp; Buy Data
+    <section className="christmas-quick-actions">
+      <button className="christmas-action action-data"
+        onClick={() => navigate('buy-data')}>
+        <span className="action-symbol">◎</span>
+        <strong>Buy Data</strong>
+        <span className="action-arrow">›</span>
+      </button>
+
+      <button className="christmas-action action-airtime"
+        onClick={() => navigate('buy-airtime')}>
+        <span className="action-symbol">☎</span>
+        <strong>Buy Airtime</strong>
+        <span className="action-arrow">›</span>
+      </button>
+
+      <button className="christmas-action action-orders"
+        onClick={() => navigate('orders')}>
+        <span className="action-symbol">▤</span>
+        <strong>My Orders</strong>
+        <span className="action-arrow">›</span>
+      </button>
+
+      <button className="christmas-action action-support"
+        onClick={() => navigate('support')}>
+        <span className="action-symbol">◉</span>
+        <strong>Support</strong>
+        <span className="action-arrow">›</span>
+      </button>
+    </section>
+
+    <section className="christmas-network-strip">
+      <button onClick={() => {
+        changeNetwork('MTN');
+        navigate('buy-data');
+      }}>
+        <b className="network-mtn-mark">MTN</b>
+        <span>MTN</span>
+      </button>
+
+      <button onClick={() => {
+        changeNetwork('Telecel');
+        navigate('buy-data');
+      }}>
+        <b className="network-telecel-mark">t</b>
+        <span>Telecel</span>
+      </button>
+
+      <button onClick={() => {
+        changeNetwork('AirtelTigo iShare');
+        navigate('buy-data');
+      }}>
+        <b className="network-at-mark">A</b>
+        <span>AirtelTigo</span>
+      </button>
+    </section>
+
+    <section className="christmas-popular">
+      <div className="christmas-popular-heading">
+        <h2>⭐ Popular Bundles</h2>
+        <button onClick={() => navigate('buy-data')}>View All ›</button>
+      </div>
+
+      <div className="christmas-bundle-grid">
+        {bundles.slice(0, 3).map(bundle => (
+          <article className="christmas-bundle-card"
+            key={`featured-${network}-${bundle[0]}`}>
+            <strong>{bundle[0]}</strong>
+            <span>{network} Data Bundle</span>
+            <b>GH₵{getBundlePrice(bundle)}</b>
+
+            <button onClick={() => {
+              setSelected(bundle);
+              setMessage('');
+              setOrderStatus('');
+              navigate('buy-data');
+              setShowOrderModal(true);
+            }}>
+              Buy Now →
             </button>
-          </section>
+          </article>
+        ))}
+      </div>
+    </section>
+  </>
+);
+
 
           <section className="home-stats">
             <div className="home-stat">
