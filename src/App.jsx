@@ -3892,8 +3892,6 @@ return (
         ))}
       </div>
     </section>
-  </>
-);
 
 
           <section className="home-stats">
