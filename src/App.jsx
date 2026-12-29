@@ -4205,28 +4205,40 @@ return (
                 <label>Available Bundles</label>
                 <div className="bundle-cards">
                 
-{bundles.map(bundle => (
-  <div className="bundle-card" key={`${network}-${bundle[0]}`}>
-    <strong>{bundle[0]}</strong>
 
-    <span className="bundle-card-price">
-      GH₵{getBundlePrice(bundle)}
-    </span>
-
-    <button
-      type="button"
-      disabled={agentLoading || Boolean(agentLoadError)}
-      onClick={() => {
-        setSelected(bundle);
-        setMessage('');
-        setOrderStatus('');
-        setShowOrderModal(true);
-      }}
-    >
-      Buy Now
-    </button>
+{network === 'MTN' ? (
+  <div className="mtn-out-of-stock" role="status">
+    <div className="mtn-stock-icon">📦</div>
+    <h3>MTN DATA OUT OF STOCK</h3>
+    <p>
+      MTN deliveries have temporarily reached their monthly limit.
+      New deliveries are expected to resume on 1 January.
+    </p>
+    <span>PLEASE CHECK BACK SOON</span>
   </div>
-))}
+) : (
+  bundles.map(bundle => (
+    <div className="bundle-card" key={`${network}-${bundle[0]}`}>
+      <strong>{bundle[0]}</strong>
+      <span className="bundle-card-price">
+        GH₵{getBundlePrice(bundle)}
+      </span>
+      <button
+        type="button"
+        disabled={agentLoading || Boolean(agentLoadError)}
+        onClick={() => {
+          setSelected(bundle);
+          setMessage('');
+          setOrderStatus('');
+          setShowOrderModal(true);
+        }}
+      >
+        Buy Now
+      </button>
+    </div>
+  ))
+)}
+
 
                 </div>
 
