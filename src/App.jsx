@@ -728,6 +728,11 @@ async function buyAirtimeNow() {
   async function orderNow() {
     if (loading) return;
 
+    if (network === 'MTN') {
+  setMessage('MTN data is temporarily out of stock. Please check back on 1 January.');
+  setOrderStatus('error');
+  return;
+}
     if (!/^0\d{9}$/.test(phone)) {
       setMessage('Enter a valid 10-digit Ghana phone number.');
       setOrderStatus('error');
