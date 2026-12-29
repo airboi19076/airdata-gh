@@ -2765,6 +2765,49 @@ if (
             transition-duration: .01ms !important;
           }
         }
+        
+.mtn-out-of-stock {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 28px 18px;
+  margin: 12px 0;
+  text-align: center;
+  background: linear-gradient(145deg, #fff8e9, #fff);
+  border: 1px solid #f1d49b;
+  border-radius: 20px;
+  box-shadow: 0 8px 22px rgba(120, 80, 15, .08);
+}
+
+.mtn-stock-icon {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.mtn-out-of-stock h3 {
+  color: #b45309;
+  font-size: 19px;
+  font-weight: 900;
+  margin: 5px 0 10px;
+}
+
+.mtn-out-of-stock p {
+  color: #59677b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mtn-out-of-stock span {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: #fff0c9;
+  color: #995900;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .6px;
+}
+
       `}</style>
 
       
