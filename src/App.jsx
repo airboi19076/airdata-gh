@@ -3871,27 +3871,38 @@ return (
         <button onClick={() => navigate('buy-data')}>View All ›</button>
       </div>
 
-      <div className="christmas-bundle-grid">
-        {bundles.slice(0, 3).map(bundle => (
-          <article className="christmas-bundle-card"
-            key={`featured-${network}-${bundle[0]}`}>
-            <strong>{bundle[0]}</strong>
-            <span>{network} Data Bundle</span>
-            <b>GH₵{getBundlePrice(bundle)}</b>
+      
+<div className="christmas-bundle-grid">
+  {network === 'MTN' ? (
+    <div className="mtn-out-of-stock" role="status">
+      <div className="mtn-stock-icon">📦</div>
+      <h3>MTN DATA OUT OF STOCK</h3>
+      <p>MTN deliveries are temporarily unavailable.</p>
+      <span>EXPECTED RESUMPTION: 1 JANUARY</span>
+    </div>
+  ) : (
+    bundles.slice(0, 3).map(bundle => (
+      <article
+        className="christmas-bundle-card"
+        key={`featured-${network}-${bundle[0]}`}
+      >
+        <strong>{bundle[0]}</strong>
+        <span>{network} Data Bundle</span>
+        <b>GH₵{getBundlePrice(bundle)}</b>
+        <button onClick={() => {
+          setSelected(bundle);
+          setMessage('');
+          setOrderStatus('');
+          navigate('buy-data');
+          setShowOrderModal(true);
+        }}>
+          Buy Now →
+        </button>
+      </article>
+    ))
+  )}
+</div>
 
-            <button onClick={() => {
-              setSelected(bundle);
-              setMessage('');
-              setOrderStatus('');
-              navigate('buy-data');
-              setShowOrderModal(true);
-            }}>
-              Buy Now →
-            </button>
-          </article>
-        ))}
-      </div>
-    </section>
 
 
           <section className="home-stats">
