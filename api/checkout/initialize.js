@@ -56,6 +56,11 @@ export default async function handler(req, res) {
       error: 'Please select a valid network.'
     });
   }
+  if (network === 'MTN') {
+  return res.status(503).json({
+    error: 'MTN data is temporarily out of stock. Please check back on 1 January.'
+  });
+}
 
   if (!Number.isInteger(volume) || !RETAIL_PRICES[network][volume]) {
     return res.status(400).json({
