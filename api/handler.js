@@ -3,6 +3,7 @@ import adminDeleteOrder from './_lib/admin-delete-order.js';
 import adminUsers from './_lib/admin-users.js';
 import adminVerify from './_lib/admin-verify.js';
 import adminData from './_lib/admin-data.js';
+import networkStock from './_lib/network-stock.js';
 
 import agentShop from './_lib/agent-shop.js';
 import agentWithdrawals from './_lib/agent-withdrawals.js';
