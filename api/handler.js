@@ -20,6 +20,7 @@ const handlers = {
   'admin/users': adminUsers,
   'admin/verify': adminVerify,
   'admin/data': adminData,
+  'network-stock': networkStock,
 
   'agent/shop': agentShop,
   'agent/withdrawals': agentWithdrawals,
