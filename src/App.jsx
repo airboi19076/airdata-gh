@@ -4266,13 +4266,13 @@ return (
                 <div className="bundle-cards">
                 
 
-{network === 'MTN' ? (
+{networkStock[network] ? (
   <div className="mtn-out-of-stock" role="status">
     <div className="mtn-stock-icon">📦</div>
-    <h3>MTN DATA OUT OF STOCK</h3>
+    <h3>{network.toUpperCase()} DATA OUT OF STOCK</h3>
     <p>
-      MTN deliveries have temporarily reached their monthly limit.
-      New deliveries are expected to resume on 1 January.
+      {network} data bundles are temporarily unavailable.
+      Please check back soon.
     </p>
     <span>PLEASE CHECK BACK SOON</span>
   </div>
