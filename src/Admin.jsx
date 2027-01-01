@@ -166,6 +166,14 @@ export default function Admin() {
   const [wallets, setWallets] = useState([]);
   const [deposits, setDeposits] = useState([]);
   const [overview, setOverview] = useState({});
+ const [networkStock, setNetworkStock] = useState({
+  MTN: true,
+  'AirtelTigo iShare': false,
+  'AirtelTigo BigTime': false,
+  Telecel: false
+});
+
+const [stockSaving, setStockSaving] = useState('');
   const [loading, setLoading] = useState(false);
   const [pageError, setPageError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -209,10 +217,61 @@ const [deletingOrderReference, setDeletingOrderReference] = useState('');
     }
   }, []);
 
-  useEffect(() => {
-    if (loggedIn) loadAdminData();
-  }, [loggedIn, loadAdminData]);
+  const loadNetworkStock = useCallback(async () => {
+  try {
+    const result = await adminRequest('/api/network-stock');
 
+    if (result.settings) {
+      setNetworkStock(result.settings);
+    }
+  } catch (error) {
+    setPageError(
+      error.message || 'Could not load network stock settings.'
+    );
+  }
+}, []);
+
+const updateNetworkStock = async (network, isOutOfStock) => {
+  if (stockSaving) return;
+
+  setStockSaving(network);
+  setPageError('');
+  setSuccessMessage('');
+
+  try {
+    const result = await adminRequest('/api/network-stock', {
+      method: 'POST',
+      body: JSON.stringify({
+        network,
+        is_out_of_stock: isOutOfStock
+      })
+    });
+
+    setNetworkStock(current => ({
+      ...current,
+      [network]: result.is_out_of_stock
+    }));
+
+    setSuccessMessage(
+      `${network} is now ${
+        result.is_out_of_stock ? 'OUT OF STOCK' : 'AVAILABLE'
+      }.`
+    );
+  } catch (error) {
+    setPageError(
+      error.message || 'Could not save network stock setting.'
+    );
+  } finally {
+    setStockSaving('');
+  }
+};
+
+  useEffect(() => {
+  if (loggedIn) {
+    loadAdminData();
+    loadNetworkStock();
+  }
+}, [loggedIn, loadAdminData, loadNetworkStock]);
   useEffect(() => {
     if (!loggedIn) return undefined;
 
@@ -863,7 +922,94 @@ const [deletingOrderReference, setDeletingOrderReference] = useState('');
             />
           </section>
         )}
+<div style={panelStyle}>
+  <h2>Network Stock Control</h2>
 
+  <p style={{ color: '#91a9c3' }}>
+    Control which data networks customers can purchase.
+    Switch ON to mark a network out of stock.
+  </p>
+
+  {[
+    'MTN',
+    'AirtelTigo iShare',
+    'AirtelTigo BigTime',
+    'Telecel'
+  ].map(network => {
+    const outOfStock = Boolean(networkStock[network]);
+    const saving = stockSaving === network;
+
+    return (
+      <div
+        key={network}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+          padding: 15,
+          marginBottom: 12,
+          borderRadius: 12,
+          background: '#071426',
+          border: '1px solid #24496b'
+        }}
+      >
+        <div>
+          <strong style={{ fontSize: 15 }}>
+            {network}
+          </strong>
+
+          <p style={{
+            margin: '6px 0 0',
+            color: outOfStock ? '#ff8585' : '#64e6ac',
+            fontSize: 12,
+            fontWeight: 700
+          }}>
+            {outOfStock ? 'OUT OF STOCK' : 'AVAILABLE'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={outOfStock}
+          disabled={Boolean(stockSaving)}
+          onClick={() =>
+            updateNetworkStock(network, !outOfStock)
+          }
+          style={{
+            minWidth: 125,
+            padding: '12px 15px',
+            border: 0,
+            borderRadius: 25,
+            color: '#fff',
+            fontWeight: 800,
+            cursor: stockSaving ? 'wait' : 'pointer',
+            background: outOfStock ? '#b52d42' : '#087eac',
+            opacity: stockSaving && !saving ? 0.5 : 1
+          }}
+        >
+          {saving
+            ? 'SAVING...'
+            : outOfStock
+              ? 'ON · OUT OF STOCK'
+              : 'OFF · AVAILABLE'}
+        </button>
+      </div>
+    );
+  })}
+
+  <p style={{
+    color: '#91a9c3',
+    fontSize: 12,
+    marginBottom: 0
+  }}>
+    Changes are saved to the database and applied to the
+    customer website and checkout.
+  </p>
+</div>
+        
         {activeSection === 'Settings' && (
           <section>
             <div style={panelStyle}>
