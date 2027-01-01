@@ -762,8 +762,8 @@ async function buyAirtimeNow() {
   async function orderNow() {
     if (loading) return;
 
-    if (network === 'MTN') {
-  setMessage('MTN data is temporarily out of stock. Please check back on 1 January.');
+    if (networkStock[network]) {
+  setMessage(`${network} data is currently out of stock. Please check back soon.`);
   setOrderStatus('error');
   return;
 }
