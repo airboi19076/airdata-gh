@@ -3851,10 +3851,9 @@ return (
   <>
     <section className="home-welcome christmas-home-hero">
       <div className="christmas-hero-copy">
-        <div className="christmas-kicker">AIRDATA GH • SEASON'S GREETINGS</div>
-        <div className="christmas-script">Merry Christmas!</div>
-        <div className="christmas-welcome-title">Welcome to AirData GH</div>
-
+      <div className="christmas-kicker">AIRDATA GH • NEW YEAR CELEBRATION</div>
+<div className="christmas-script">Happy New Year 2027! 🎉</div>
+<div className="christmas-welcome-title">Welcome to AirData GH</div>
         <h1>
           {new Date().getHours() < 12
             ? 'Good morning'
