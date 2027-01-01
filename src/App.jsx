@@ -3955,7 +3955,7 @@ return (
 
       
 <div className="christmas-bundle-grid">
-  {network === 'MTN' ? (
+ {networkStock[network] ? (
     <div className="mtn-out-of-stock" role="status">
       <div className="mtn-stock-icon">📦</div>
       <h3>MTN DATA OUT OF STOCK</h3>
