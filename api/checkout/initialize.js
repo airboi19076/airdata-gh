@@ -113,6 +113,22 @@ export default async function handler(req, res) {
 
   try {
     const sql = await getDatabase();
+    const stockRows = await sql`
+  SELECT is_out_of_stock
+  FROM public.network_stock_settings
+  WHERE network = ${network}
+  LIMIT 1
+`;
+
+const isOutOfStock = stockRows.length
+  ? stockRows[0].is_out_of_stock === true
+  : network === 'MTN';
+
+if (isOutOfStock) {
+  return res.status(503).json({
+    error: `${network} data is temporarily out of stock. Please check back soon.`
+  });
+}
 
     if (agentCode) {
       if (!/^[A-F0-9]{12}$/.test(agentCode)) {
