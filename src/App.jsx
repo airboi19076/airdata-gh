@@ -69,6 +69,12 @@ const [notificationsSeen, setNotificationsSeen] = useState(false);
   );
 
   const [network, setNetwork] = useState('MTN');
+  const [networkStock, setNetworkStock] = useState({
+  MTN: true,
+  'AirtelTigo iShare': false,
+  'AirtelTigo BigTime': false,
+  Telecel: false
+});
   const [selected, setSelected] = useState(networkBundles.MTN[0]);
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [phone, setPhone] = useState('');
