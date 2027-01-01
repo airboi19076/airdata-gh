@@ -48,6 +48,10 @@
       "source": "/api/checkout/airtime-status",
       "destination": "/api/handler?path=checkout/airtime-status"
     },
+       {
+      "source": "/api/network-stock",
+      "destination": "/api/handler?path=network-stock"
+    },
     {
       "source": "/admin",
       "destination": "/"
