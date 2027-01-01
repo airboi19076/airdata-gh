@@ -177,7 +177,35 @@ useEffect(() => {
     active = false;
   };
 }, []);
+useEffect(() => {
+  let active = true;
 
+  const loadNetworkStock = async () => {
+    try {
+      const response = await fetch('/api/network-stock');
+
+      if (!response.ok) return;
+
+      const result = await response.json();
+
+      if (active && result.settings) {
+        setNetworkStock(result.settings);
+      }
+    } catch (error) {
+      console.error('Network stock refresh failed:', error);
+    }
+  };
+
+  loadNetworkStock();
+
+  const interval = window.setInterval(loadNetworkStock, 15000);
+
+  return () => {
+    active = false;
+    window.clearInterval(interval);
+  };
+}, []);
+  
 useEffect(() => {
   if (phone.length !== 10) return;
 
